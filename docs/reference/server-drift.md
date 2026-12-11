@@ -352,7 +352,7 @@ dele, não commitado por mim).
 Entre a varredura e o fecho, outro(s) agente(s) escreveram no container e reiniciaram o
 servidor (`StartedAt 2026-12-11T07:40:54Z`). Nova varredura sha256 dos dois lados achou
 **4 arquivos com conteúdo novo só no container** (repo ainda no snapshot anterior).
-Copiados para o repo no commit `58ba207df` (mesma branch), 12/12/2026 07:4x:
+Copiados para o repo no commit `58ba207df` (mesma branch), 11/12/2026 07:41 UTC:
 
 | Arquivo | Conteúdo novo que estava só no container |
 |---|---|
