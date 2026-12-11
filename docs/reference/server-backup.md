@@ -209,8 +209,9 @@ são não fatais (`|| echo AVISO`): falha de backup não impede o restart.
 Os originais foram preservados em `daily-restart.sh.pre-backup` e
 `save-restart.sh.pre-backup`.
 
-Custo medido de um backup com mudanças: ~10 s, 82 MB comprimidos (385,9 MiB
-descomprimidos, 6993 arquivos). Três níveis de retenção seriam ~255 MB.
+Custo medido de um backup com mudanças: ~10 s, ~82 MB comprimidos (386 MiB
+descomprimidos, ~7 000 arquivos) e ~26 s para o restore completo equivalente.
+O default `--keep 10` portanto ocupa ~0,85 GB no disco da VM.
 
 ## 6. Provas executadas (2026-12-11)
 
