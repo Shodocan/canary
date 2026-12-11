@@ -23,6 +23,8 @@ e **66 alterados** (container com conteúdo que o repo não tinha).
 **Versionado em:** branch `custom/server-drift` no repo da VM, publicada em
 `fork` (`git@github.com:Shodocan/canary.git`) → `refs/heads/custom/server-drift` = `fb4068a38`.
 `main` local foi fast-forwardada para o mesmo commit (o working tree de deploy passa a ter o custom).
+O adendo no fim deste documento registra **+4 arquivos** que apareceram depois da varredura, copiados
+no commit `58ba207df` — total versionado: **116** arquivos.
 
 **Risco residual (leia):** o repo e o container continuam sendo **dois estados diferentes**.
 Um deploy `repo → container` agora *não* derruba mais o custom, mas muda os 24 arquivos de (b)
@@ -350,7 +352,7 @@ dele, não commitado por mim).
 Entre a varredura e o fecho, outro(s) agente(s) escreveram no container e reiniciaram o
 servidor (`StartedAt 2026-12-11T07:40:54Z`). Nova varredura sha256 dos dois lados achou
 **4 arquivos com conteúdo novo só no container** (repo ainda no snapshot anterior).
-Copiados para o repo no commit `4a8c0bf1b` (mesma branch):
+Copiados para o repo no commit `58ba207df` (mesma branch), 12/12/2026 07:4x:
 
 | Arquivo | Conteúdo novo que estava só no container |
 |---|---|
