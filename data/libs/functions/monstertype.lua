@@ -1,3 +1,17 @@
+-- Customizacao task-9 (servidor solo): multiplicador SO para itens raros.
+-- chance e a chance base em 1/100000 (100000 = 100%).
+-- <=0.1%: x40 | <=1%: x20 | <=5%: x12 | resto: x1
+local function getRareLootMultiplier(chance)
+	if chance <= 100 then
+		return 40
+	elseif chance <= 1000 then
+		return 20
+	elseif chance <= 5000 then
+		return 12
+	end
+	return 1
+end
+
 -- return a dictionary of itemId => { count, gut }
 ---@param config { factor: number, gut: boolean, filter?: fun(itemType: ItemType, unique: boolean): boolean }
 ---@return LootItems
@@ -36,8 +50,9 @@ function MonsterType:generateLootRoll(config, resultTable, player)
 			logger.debug("Final chance for bag you desire: {}, original chance: {}", result[item.itemId].chance, chance)
 		end
 
+		local rareMultiplier = getRareLootMultiplier(chance)
 		local dynamicFactor = factor * (math.random(95, 105) / 100)
-		local adjustedChance = chance * dynamicFactor
+		local adjustedChance = chance * rareMultiplier * dynamicFactor
 
 		local originalChance = chance
 		if config.gut and iType:getType() == ITEM_TYPE_CREATUREPRODUCT then

@@ -1,3 +1,4 @@
+-- Customizacao task-9 (servidor solo): comida nao e consumida ao comer (item permanece).
 local foods = {
 	[3606] = { 6, "Gulp." }, -- egg
 	[3250] = { 5, "Crunch." }, -- carrot
@@ -153,7 +154,8 @@ function food.onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	player:say(itemFood[2], TALKTYPE_MONSTER_SAY)
 	player:updateSupplyTracker(item)
 	player:getPosition():sendSingleSoundEffect(SOUND_EFFECT_TYPE_ACTION_EAT, player:isInGhostMode() and nil or player)
-	item:remove(1)
+	-- Customizacao task-9: comida infinita (nao consome o item)
+	-- item:remove(1)
 	return true
 end
 

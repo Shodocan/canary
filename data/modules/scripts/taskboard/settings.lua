@@ -136,7 +136,14 @@ return function(api)
 		-- semanal "qualquer criatura" e semanal por criatura) em vez de 1.
 		-- O incremento continua limitado por task.required (math.min), entao
 		-- nenhuma task estoura o cap; a ultima kill fecha a task normalmente.
-		killProgressMultiplier = 20,
+		-- 08/12/2026 (pedido do usuario): kills voltam a contar NORMAL (1 por
+		-- monstro morto) e os BOUNTY POINTS passam a valer 100x. A xp/seals da
+		-- task seguem no rewardMultiplier (20x) abaixo.
+		killProgressMultiplier = 1,
+		-- multiplicador SO dos bounty points (o campo do card e 1 byte no wire,
+		-- entao 100x satura em 255 nas dificuldades de base 3 — o SALDO acumula
+		-- normal, so o display do card fica no teto).
+		bountyPointsMultiplier = 2000,
 		-- CUSTOM (2026-12-07): REWARDS x20 ao COMPLETAR tasks (bounty diaria,
 		-- semanal de kills e semanal de entrega de item). Diferente do
 		-- killProgressMultiplier (que multiplica o PROGRESSO), este multiplica o
@@ -215,6 +222,9 @@ return function(api)
 		},
 	}
 
+	-- CUSTOM (2026-12-08): o card de bounty mostra os pontos com o
+	-- rewardMultiplier (x20); o campo e 1 BYTE no wire (addByte), entao a base
+	-- foi reduzida (3/7/16/27 -> 1/2/2/3) para 20x caber em <=255 sem truncar.
 	api.config.bounty.difficulties = {
 		[api.difficulty.beginner] = {
 			minimumLevel = 1,
@@ -222,7 +232,7 @@ return function(api)
 			maximumStars = 2,
 			minimumKills = 50,
 			maximumKills = 100,
-			points = 3,
+			points = 1,
 			experienceFactor = 15,
 			weeklyKillMinimum = 10,
 			weeklyKillMaximum = 30,
@@ -236,7 +246,7 @@ return function(api)
 			maximumStars = 3,
 			minimumKills = 100,
 			maximumKills = 200,
-			points = 7,
+			points = 2,
 			experienceFactor = 97.5,
 			weeklyKillMinimum = 30,
 			weeklyKillMaximum = 60,
@@ -250,7 +260,7 @@ return function(api)
 			maximumStars = 4,
 			minimumKills = 200,
 			maximumKills = 400,
-			points = 16,
+			points = 2,
 			experienceFactor = 510,
 			weeklyKillMinimum = 50,
 			weeklyKillMaximum = 80,
@@ -264,7 +274,7 @@ return function(api)
 			maximumStars = 5,
 			minimumKills = 300,
 			maximumKills = 600,
-			points = 27,
+			points = 3,
 			experienceFactor = 1875,
 			weeklyKillMinimum = 80,
 			weeklyKillMaximum = 200,

@@ -2947,6 +2947,18 @@
 	<npc centerx="33527" centery="32865" centerz="14" radius="1">
 		<npc name="Gnomadness" x="0" y="0" z="14" spawntime="60" />
 	</npc>
+	<npc centerx="33520" centery="32881" centerz="14" radius="1">
+		<npc name="Gnominer" x="0" y="0" z="14" spawntime="60" />
+	</npc>
+	<npc centerx="33529" centery="32902" centerz="14" radius="1">
+		<npc name="Gnomfurry" x="0" y="0" z="14" spawntime="60" />
+	</npc>
+	<npc centerx="33256" centery="31842" centerz="6" radius="1">
+		<npc name="Gnomcruiter" x="0" y="0" z="6" spawntime="60" />
+	</npc>
+	<npc centerx="33909" centery="32762" centerz="7" radius="1">
+		<npc name="Nagging Naga" x="0" y="0" z="7" spawntime="60" />
+	</npc>
 	<npc centerx="33062" centery="31153" centerz="15" radius="1">
 		<npc name="Awarness Of The Emperor" x="0" y="0" z="15" spawntime="60" />
 	</npc>

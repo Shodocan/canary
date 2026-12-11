@@ -20,7 +20,14 @@ function callback.playerOnKill(player, monster)
 		return
 	end
 
-	taskboard.onMonsterKilled(player, monsterType:raceId(), monster)
+	-- Monstro SEM bestiary (ex.: bosses da Soul War) faz monsterType:raceId()
+	-- estourar "Monster race id not exists" e sujar o log a cada kill; o
+	-- proprio script ja usa pcall para isRewardBoss, entao vale o mesmo aqui.
+	local okRace, raceId = pcall(monsterType.raceId, monsterType)
+	if not okRace or not raceId then
+		return
+	end
+	taskboard.onMonsterKilled(player, raceId, monster)
 end
 
 callback:register()

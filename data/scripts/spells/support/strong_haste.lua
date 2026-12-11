@@ -1,9 +1,10 @@
+-- Customizacao task-9: duracao do buff x10
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_MAGIC_GREEN)
 combat:setParameter(COMBAT_PARAM_AGGRESSIVE, 0)
 
 local condition = Condition(CONDITION_HASTE)
-condition:setParameter(CONDITION_PARAM_TICKS, 22000)
+condition:setParameter(CONDITION_PARAM_TICKS, 220000)
 condition:setFormula(1.7, 40, 1.7, 40)
 combat:addCondition(condition)
 
@@ -19,7 +20,7 @@ function spell.onCastSpell(creature, var)
 				local deltaSpeed = math.max(creature:getBaseSpeed() - summon:getBaseSpeed(), 0)
 				local FamiliarSpeed = ((summon:getBaseSpeed() + deltaSpeed) * 0.7) - 56
 				local FamiliarHaste = Condition(CONDITION_HASTE)
-				FamiliarHaste:setParameter(CONDITION_PARAM_TICKS, 22000)
+				FamiliarHaste:setParameter(CONDITION_PARAM_TICKS, 220000)
 				FamiliarHaste:setParameter(CONDITION_PARAM_SPEED, FamiliarSpeed)
 				summon:addCondition(FamiliarHaste)
 			end

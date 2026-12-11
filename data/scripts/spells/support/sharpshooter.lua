@@ -1,3 +1,4 @@
+-- Customizacao task-9: duracao do buff x10
 local spellDuration = 10000
 
 local combat = Combat()
@@ -20,7 +21,7 @@ function spell.onCastSpell(creature, variant)
 	if combat:execute(creature, variant) then
 		local skill = Condition(CONDITION_ATTRIBUTES)
 		skill:setParameter(CONDITION_PARAM_SUBID, AttrSubId_Sharpshooter)
-		skill:setParameter(CONDITION_PARAM_TICKS, spellDuration)
+		skill:setParameter(CONDITION_PARAM_TICKS, spellDuration * 10)
 		local grade = creature:upgradeSpellsWOD("Sharpshooter")
 		if grade == WHEEL_GRADE_NONE then
 			local exhaustSupportGroup = Condition(CONDITION_SPELLGROUPCOOLDOWN)

@@ -1,88 +1,28 @@
--- Minlevel and multiplier are MANDATORY
--- Maxlevel is OPTIONAL, but is considered infinite by default
--- Create a stage with minlevel 1 and no maxlevel to disable stages
+-- Customizacao de rates (tabela "Balrog") — 11/12/2026, a pedido do usuario.
+-- EXPERIENCE (stages por level; um unico tier aberto em 1001+):
+--   1-100=10x | 101-200=20x | 201-300=40x | 301-500=60x | 501-1000=80x | 1001+=200x
+-- SKILL: 1000000x para todos os levels (tier unico aberto)
+-- MAGIC LEVEL: 1500000x para todos os levels (tier unico aberto)
+-- Loot continua no rateLoot do config x evento do EventsScheduler (nao usa stages).
+-- Aplicado no LOGIN por getRateFromTable (data/libs/functions/functions.lua), chamado de
+-- data-otservbr-global/scripts/creaturescripts/others/custom_solo_login.lua.
+-- Exige restart do servidor (data/core.lua faz dofile no boot).
+-- Backup do arquivo anterior: /canary/backup-stages-20261211-050234/stages.lua
+-- As faixas sao contiguas (sem buraco nem sobreposicao) e so o ultimo tier nao tem maxlevel.
+
 experienceStages = {
-	{
-		minlevel = 1,
-		maxlevel = 8,
-		multiplier = 7,
-	},
-	{
-		minlevel = 9,
-		maxlevel = 20,
-		multiplier = 6,
-	},
-	{
-		minlevel = 21,
-		maxlevel = 50,
-		multiplier = 5,
-	},
-	{
-		minlevel = 51,
-		maxlevel = 100,
-		multiplier = 4,
-	},
-	{
-		minlevel = 101,
-		multiplier = 2,
-	},
+	{ minlevel = 1, maxlevel = 100, multiplier = 10 },
+	{ minlevel = 101, maxlevel = 200, multiplier = 20 },
+	{ minlevel = 201, maxlevel = 300, multiplier = 40 },
+	{ minlevel = 301, maxlevel = 500, multiplier = 60 },
+	{ minlevel = 501, maxlevel = 1000, multiplier = 80 },
+	{ minlevel = 1001, multiplier = 200 },
 }
 
 skillsStages = {
-	{
-		minlevel = 10,
-		maxlevel = 60,
-		multiplier = 15,
-	},
-	{
-		minlevel = 61,
-		maxlevel = 80,
-		multiplier = 10,
-	},
-	{
-		minlevel = 81,
-		maxlevel = 110,
-		multiplier = 6,
-	},
-	{
-		minlevel = 111,
-		maxlevel = 125,
-		multiplier = 4,
-	},
-	{
-		minlevel = 126,
-		multiplier = 2,
-	},
+	{ minlevel = 1, multiplier = 1000000 },
 }
 
 magicLevelStages = {
-	{
-		minlevel = 0,
-		maxlevel = 60,
-		multiplier = 10,
-	},
-	{
-		minlevel = 61,
-		maxlevel = 80,
-		multiplier = 7,
-	},
-	{
-		minlevel = 81,
-		maxlevel = 100,
-		multiplier = 5,
-	},
-	{
-		minlevel = 101,
-		maxlevel = 110,
-		multiplier = 4,
-	},
-	{
-		minlevel = 111,
-		maxlevel = 125,
-		multiplier = 3,
-	},
-	{
-		minlevel = 126,
-		multiplier = 2,
-	},
+	{ minlevel = 0, multiplier = 1500000 },
 }

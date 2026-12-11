@@ -1,6 +1,7 @@
+-- Customizacao task-9: duracao do buff x10
 local condition = Condition(CONDITION_ATTRIBUTES)
 condition:setParameter(CONDITION_PARAM_SUBID, AttrSubId_BloodRageProtector)
-condition:setParameter(CONDITION_PARAM_TICKS, 10000)
+condition:setParameter(CONDITION_PARAM_TICKS, 100000)
 condition:setParameter(CONDITION_PARAM_SKILL_MELEEPERCENT, 135)
 condition:setParameter(CONDITION_PARAM_BUFF_DAMAGERECEIVED, 115)
 condition:setParameter(CONDITION_PARAM_DISABLE_DEFENSE, true)

@@ -1,3 +1,4 @@
+-- Customizacao task-9 (servidor solo): elixir nao e consumido ao usar (item permanece).
 local ringMultiplicationTable = {
 	[3048] = 3048,
 	[3049] = 3086,
@@ -45,7 +46,8 @@ function sweetMangonaiseElixir.onUse(player, item, fromPosition, target, toPosit
 	player:say("Slurp.", TALKTYPE_MONSTER_SAY)
 	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
 	player:setExhaustion("special-foods-cooldown", 10 * 60)
-	item:remove(1)
+	-- Customizacao task-9: elixir infinito (nao consome o item)
+	-- item:remove(1)
 	return true
 end
 

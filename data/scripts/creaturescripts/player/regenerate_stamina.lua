@@ -16,7 +16,9 @@ function regenerateStamina.onLogin(player)
 
 	local staminaMinutes = player:getStamina()
 	local maxNormalStaminaRegen = 2340 - math.min(2340, staminaMinutes)
-	local regainStaminaMinutes = offlineTime / 180
+	-- Customizacao task-9: stamina offline x20 (1 ponto a cada 9s em vez de 3 min)
+	local STAMINA_OFFLINE_MULTIPLIER = 20
+	local regainStaminaMinutes = (offlineTime / 180) * STAMINA_OFFLINE_MULTIPLIER
 
 	if regainStaminaMinutes > maxNormalStaminaRegen then
 		local happyHourStaminaRegen = (offlineTime - (maxNormalStaminaRegen * 180)) / 360

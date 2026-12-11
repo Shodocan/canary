@@ -359,7 +359,14 @@ return function(api)
 				required = required,
 				-- CUSTOM (2026-12-07): xp da bounty x20 (mostrado no card e pago no claim).
 				experience = api.clampU32(rewardAmount(math.floor(settings.experienceFactor * required) * multiplier)),
-				bountyPoints = api.clampByte(settings.points * multiplier),
+				-- 08/12/2026: points com multiplicador PROPRIO (100x), separado do
+				-- rewardMultiplier (que continua na xp).  Valor CHEIO (sem
+				-- clampByte): o CREDITO em claimBounty usa este campo e 6.000
+				-- nao cabe no byte do card — o wire clampa so no ENVIO
+				-- (wire.lua addByte), entao o card mostra ate 255 e o saldo
+				-- (sendResource, u32) acumula o valor real.
+				bountyPoints = math.floor(settings.points * multiplier *
+					api.toFiniteNumber(api.config.bountyPointsMultiplier, 1)),
 				current = 0,
 				state = api.taskState.notSelected,
 				marker = kind,
@@ -741,10 +748,11 @@ return function(api)
 			return false
 		end
 		addExperience(player, state, task.experience)
-		-- CUSTOM (2026-12-07): bounty points creditados x20. O campo do card no
+		-- CUSTOM (2026-12-08): o card JA mostra/entrega os pontos x20
+		-- (generateBounty aplica rewardAmount); creditar SEM multiplicar O campo do card no
 		-- cliente e 1 byte (wire.lua addByte(task.bountyPoints)), entao o DISPLAY
 		-- continua o valor base; o credito e multiplicado aqui.
-		state.general.bountyPoints = math.max(0, (state.general.bountyPoints or 0) + rewardAmount(task.bountyPoints))
+		state.general.bountyPoints = math.max(0, (state.general.bountyPoints or 0) + task.bountyPoints)
 		state.bounty.dailyRerolls = math.min(api.config.bounty.maxDailyRerolls, (state.bounty.dailyRerolls or 0) + 1)
 		rules.generateBounty(player, state)
 		return true

@@ -1,3 +1,4 @@
+-- Customizacao task-9: duracao do buff x10
 local spellDuration = 10000
 
 local combat = Combat()
@@ -5,7 +6,7 @@ combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_MAGIC_GREEN)
 combat:setParameter(COMBAT_PARAM_AGGRESSIVE, 0)
 
 local condition = Condition(CONDITION_HASTE)
-condition:setParameter(CONDITION_PARAM_TICKS, spellDuration)
+condition:setParameter(CONDITION_PARAM_TICKS, spellDuration * 10)
 condition:setFormula(1.8, 72, 1.8, 72)
 combat:addCondition(condition)
 
@@ -21,7 +22,7 @@ function spell.onCastSpell(creature, var)
 				local deltaSpeed = math.max(creature:getBaseSpeed() - summon:getBaseSpeed(), 0)
 				local FamiliarSpeed = ((summon:getBaseSpeed() + deltaSpeed) * 0.8) - 72
 				local FamiliarHaste = Condition(CONDITION_HASTE)
-				FamiliarHaste:setParameter(CONDITION_PARAM_TICKS, spellDuration)
+				FamiliarHaste:setParameter(CONDITION_PARAM_TICKS, spellDuration * 10)
 				FamiliarHaste:setParameter(CONDITION_PARAM_SPEED, FamiliarSpeed)
 				summon:addCondition(FamiliarHaste)
 			end
@@ -43,7 +44,7 @@ function spell.onCastSpell(creature, var)
 			creature:addCondition(exhaustAttackGroup)
 		elseif grade == WHEEL_GRADE_REGULAR then
 			local damageDebuff = Condition(CONDITION_ATTRIBUTES)
-			damageDebuff:setParameter(CONDITION_PARAM_TICKS, spellDuration)
+			damageDebuff:setParameter(CONDITION_PARAM_TICKS, spellDuration * 10)
 			damageDebuff:setParameter(CONDITION_PARAM_BUFF_DAMAGEDEALT, 50)
 			creature:addCondition(damageDebuff)
 		end

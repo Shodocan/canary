@@ -65,22 +65,33 @@ function bakragoreEntrance.onUse(player, item, fromPosition, target, toPosition,
 		return false
 	end
 
+	local kv = player:kv():scoped("rotten-blood-quest")
 	local now, text = os.time(), ""
 	for _, bossName in pairs({ "murcion", "chagorz", "ichgahal", "vemiath" }) do
-		local cooldown = player:kv():scoped("rotten-blood-quest"):scoped(bossName):get("cooldown") or 0
+		local cooldown = kv:scoped(bossName):get("cooldown") or 0
 		if cooldown <= now then
 			text = text .. "\n" .. bossName:titleCase()
 		end
 	end
 
+	-- 11/12/2026: o estado do jogador (taints) nao aparecia quando faltava boss
+	-- ou quando ele estava no teto (4) -- o jogador era jogado de volta sem
+	-- entender o proprio progresso (report do yang kai). Agora o estado sai
+	-- sempre, junto da lista do que falta, e o contador e' N/5 (4 normais + a
+	-- final do Bakragore), nao N/4.
+	local regular, _, taints = RottenBloodTaints.state(player)
+
 	if text ~= "" then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You still need to defeat: " .. text)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+			string.format("You have %i/%i taints. You still need to defeat:%s",
+				taints, RottenBloodTaints.MAX, text))
 		return false
 	end
 
-	local taints = player:kv():scoped("rotten-blood-quest"):get("taints") or 0
-	if taints < 4 then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You have %i taints.", taints))
+	if regular < RottenBloodTaints.MAX_REGULAR then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+			string.format("You have %i/%i taints - all four regular taints are needed.",
+				taints, RottenBloodTaints.MAX))
 		player:teleportTo(fromPosition, true)
 		return false
 	end

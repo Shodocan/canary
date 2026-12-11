@@ -1,17 +1,17 @@
+-- Customizacao task-9 (servidor solo): TEMPLE TELEPORTER
+-- Item: 25718 "temple teleport scroll" (use o item).
+-- Diferenca do original: NAO bloqueia em combate (o original exigia PZ e negava em fight).
 local templeScroll = Action()
 
 function templeScroll.onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	local inPz = player:getTile():hasFlag(TILESTATE_PROTECTIONZONE)
-	local inFight = player:isPzLocked() or player:getCondition(CONDITION_INFIGHT, CONDITIONID_DEFAULT)
-	if inPz or not inFight then
-		fromPosition:sendMagicEffect(CONST_ME_TELEPORT)
-		player:teleportTo(player:getTown():getTemplePosition())
-		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-		item:remove()
-	else
-		player:sendCancelMessage("You can't use this when you're in a fight.")
-		fromPosition:sendMagicEffect(CONST_ME_POFF)
-	end
+	local town = player:getTown()
+	local destination = town and town:getTemplePosition() or Position(32369, 32241, 7)
+	fromPosition:sendMagicEffect(CONST_ME_TELEPORT)
+	player:teleportTo(destination)
+	player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Voce foi teleportado para o temple.")
+	-- Customizacao task-9: teleporter infinito (nao remove o item)
+	-- item:remove()
 	return true
 end
 

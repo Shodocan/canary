@@ -1,3 +1,25 @@
+--[[
+	CUSTOM (task-11): boost do dust da Exaltation Forge.
+
+	Nativo: cada monstro influenced/fiendish da
+	    amount = math.random(stack, forgeAmountMultiplier * stack)
+	          = random(stack, 3*stack)  -- forgeAmountMultiplier = 3 no config.lua
+	e o dust e limitado pelo "dust level" do personagem (players.forge_dust_level,
+	default 100; cap maximo em config.lua forgeMaxDust).
+
+	Aqui o TOTAL recebido e multiplicado por FORGE_DUST_MULTIPLIER (20x): assim
+	minimo, media e maximo ficam exatamente 20x o nativo (multiplicar apenas o
+	forgeAmountMultiplier para 60 daria 20x so no teto e 15,25x na media, porque
+	o piso random(stack) continuaria igual).
+
+	O cap de 10.000 dust por personagem NAO e alterado aqui: ele continua sendo
+	o "dust level" do personagem (agora 10.000 via DB/config - ver relatorio).
+]]
+local FORGE_DUST_MULTIPLIER = 20
+
+-- espelho global para diagnostico/validacao (harness server-side)
+FORGE_DUST_BOOST = FORGE_DUST_MULTIPLIER
+
 if not ForgeMonster then
 	ForgeMonster = {
 		timeLeftToChangeMonsters = {},
@@ -77,7 +99,7 @@ function ForgeMonster:onDeath(creature, corpse, killer, mostDamageKiller, unjust
 					-- Each stack can multiplied from 1x to 3x
 					-- Example monster with 5 stack and system randomize multiplier 3x, players will receive 15x dusts
 
-					local amount = math.random(stack, forgeAmountMultiplier * stack)
+					local amount = FORGE_DUST_MULTIPLIER * math.random(stack, forgeAmountMultiplier * stack)
 
 					local totalDusts = playerKiller:getForgeDusts()
 					local limitDusts = playerKiller:getForgeDustLevel()
@@ -111,7 +133,7 @@ function ForgeMonster:onDeath(creature, corpse, killer, mostDamageKiller, unjust
 				-- Each stack can multiplied from 1x to 3x
 				-- Example monster with 5 stack and system randomize multiplier 3x, players will receive 15x dusts
 
-				local amount = math.random(stack, forgeAmountMultiplier * stack)
+				local amount = FORGE_DUST_MULTIPLIER * math.random(stack, forgeAmountMultiplier * stack)
 
 				local totalDusts = playerKiller:getForgeDusts()
 				local limitDusts = playerKiller:getForgeDustLevel()

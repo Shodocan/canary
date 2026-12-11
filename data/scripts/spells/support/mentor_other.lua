@@ -1,8 +1,9 @@
+-- Customizacao task-9: duracao do buff x10
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_MAGIC_BLUE)
 combat:setParameter(COMBAT_PARAM_AGGRESSIVE, false)
 
-local conditionTicks = 60 * 1000
+local conditionTicks = 600 * 1000
 
 local knightCondition = Condition(CONDITION_MENTOROTHER)
 knightCondition:setParameter(CONDITION_PARAM_SUBID, MentorOther)

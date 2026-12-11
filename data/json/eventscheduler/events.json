@@ -1,6 +1,25 @@
 {
 	"events": [
 		{
+			"name": "Solo 50% Loot (custom task-9)",
+			"startdate": "01/01/2026",
+			"enddate": "12/31/2099",
+			"ingame": {
+				"lootrate": 300,
+				"bosslootrate": 2000
+			},
+			"description": "Loot 300% (3x) e loot de BOSS 20x (2000%) - servidor solo.",
+			"colors": {
+				"colordark": "#2b1e10",
+				"colorlight": "#4a2e18"
+			},
+			"details": {
+				"displaypriority": 1,
+				"isseasonal": 0,
+				"specialevent": 0
+			}
+		},
+		{
 			"name": "Forge Time",
 			"startdate": "11/12/2024",
 			"enddate": "11/17/2024",

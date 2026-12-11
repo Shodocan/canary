@@ -11,6 +11,9 @@ function thePrimalMenaceDeath.onDeath(creature)
 		if player:getStorageValue(Storage.Quest.U12_90.PrimalOrdeal.Bosses.ThePrimalMenaceKilled) < 1 then
 			player:setStorageValue(Storage.Quest.U12_90.PrimalOrdeal.Bosses.ThePrimalMenaceKilled, 1)
 		end
+		if PrimalOrdeal and PrimalOrdeal.completeObjective then
+			PrimalOrdeal.completeObjective(player, "PrimalMenace", "You defeated The Primal Menace. Report back to Gnominer.")
+		end
 
 		if hazard:getPlayerMaxLevel(player) == hazardPoints then
 			hazard:levelUp(player)
