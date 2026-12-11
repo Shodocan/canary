@@ -63,6 +63,13 @@ services:
       - '${CANARY_STATUS_PORT:-7173}:${CANARY_STATUS_PORT:-7173}'
     volumes:
       - 'server-data:/data'
+      # Estado autoral que vivia na CAMADA GRAVAVEL do container (sem volume):
+      # /canary (config.lua, datapack, customs, backup-* dos agentes) e
+      # /usr/bin/canary (binario custom deployado pelos agentes). Com o
+      # bind-mount, um recreate NAO apaga nada. Seed, prova e rollback em
+      # docs/reference/canary-persistence.md.
+      - '/home/wdcas/tibia-server/canary-live:/canary'
+      - '/home/wdcas/tibia-server/runtime/bin/canary:/usr/bin/canary'
     depends_on:
       db:
         condition: service_healthy
