@@ -273,9 +273,10 @@ ssh tibia-server-lan 'sudo -n docker exec otbr-server-1 sh -c \
 # + um boot (monster types só carregam no boot; nada de /reload)
 ```
 
-O harness `/data/task20` usado aqui foi o mesmo do `taskboard-e2e-r1`/`fix-r2`; o payload
-original deles está preservado em `/data/task20/payload.lua.bak-task47` (e o da própria
-task-47 em `payload.lua.bak-fixr2`/`payload.lua.bak-e2e-r1`).
+O harness `/data/task20` usado aqui foi o mesmo do `taskboard-e2e-r1`/`fix-r2`. O payload
+deles foi restaurado no fim da task (`payload.lua` == `payload.lua.bak-task47`); o payload
+desta task (ops `bg-*`) ficou em `/data/task20/payload-bg-task47.lua`, e os anteriores em
+`payload.lua.bak-fixr2`/`payload.lua.bak-e2e-r1`.
 
 Evidência crua: `docs/reference/bestiary-gaps-prova/` (`pos-fix-audit.txt`, `pos-fix-29.txt`,
 `kill-morguthis-window.log`, `kill-jesse-window.log`, `db-bestiary-kills.txt`, `boot.txt`).
