@@ -21,7 +21,7 @@ documento e o job do §3 fecham essa parte: **uma segunda cópia, em outro host*
 | grandeza | VM | workstation (off-site) |
 | --- | --- | --- |
 | onde | `/` da VM `tibia-server` (disco único, `/dev/sda2`, 39 GB) | `/games/tibia-backups/` (`/dev/nvme0n1p1`, ext4, 1,8 TB, **545 GB livres**) |
-| o que tem | 1,8 GB de `.tar.gz` (10 snapshots), ~25 GB do host | 1,6 GB de `.tar.gz` (7 snapshots) + 165 MB do binário |
+| o que tem | 1,8 GB de `.tar.gz` (10 snapshots), ~25 GB do host | 1,9 GB de `.tar.gz` (7 snapshots) + 165 MB do binário |
 | lag do off-site | — | ≤ 15 min após cada snapshot (timer do §3) |
 
 O off-site é a **rede de segurança contra perda da VM**, não substitui o backup
@@ -289,9 +289,34 @@ uma fotografia, não um espelho. O próximo snapshot (timer da VM, 6 h; ou
 Os md5 de config.lua, mapa e monster.xml batem com o **vivo**, provando que a
 fotografia corresponde ao original.
 
-Log completo (cópia versionada no repo; o `.gitignore` ignora `*.log`, então
-esta cópia é adicionada com `git add -f`):
-[`offsite-backup/drill-20261211T123356Z.log`](offsite-backup/drill-20261211T123356Z.log).
+**(b2) segundo drill, no snapshot mais novo** — outro agente criou um snapshot
+às 12:39:56Z; o **timer puxou sozinho** (`Result=success`, §5c) e o drill rodou
+sobre ele, 17,5 s, `custom-20261211T123956Z.tar.gz` (488.274.663 B): **7040
+arquivos**, sha256 do manifesto 0 divergências, md5 0 divergências, e agora os
+**4 arquivos-chave batem com o vivo** (inclusive `quest_aids_compat.lua`, que
+havia mudado depois do primeiro snapshot). Cross-check: todas IGUAL.
+
+**(c) o job agendado roda sem ninguém** — o timer disparou às 12:42:57Z, achou o
+snapshot novo na VM, transferiu 466 MB, verificou em 3 vias
+(`OK … (sidecar=local=remoto)`), rotacionou o mais antigo e terminou com
+`systemd: Result=success` em 6,4 s de execução; of-site passou a 1,9 GB/7
+snapshots. Nenhum toque manual entre o snapshot da VM e a cópia verificada aqui:
+
+```
+Dec 11 09:42:57 systemd[8261]: Starting tibia-offsite-backup.service …
+Dec 11 09:43:01 pull-offsite.sh[2374180]:    transferido custom-20261211T123956Z.tar.gz (466M)
+Dec 11 09:43:03 pull-offsite.sh[2374180]:    OK custom-20261211T123956Z.tar.gz  sha256=0729b8e2742d5e6d…  (sidecar=local=remoto)
+Dec 11 09:43:04 pull-offsite.sh[2374180]:    rotacao: removido custom-20261211T090001Z.tar.gz
+Dec 11 09:43:04 systemd[8261]: Finished tibia-offsite-backup.service
+```
+
+**Provas do ciclo** (`latest` aponta para o snapshot mais novo; `--list`,
+`--check` e `--drill` são re-executáveis a qualquer momento).
+
+Logs completos (cópias versionadas no repo; o `.gitignore` ignora `*.log`,
+então estas cópias entram com `git add -f`):
+[`offsite-backup/drill-20261211T123356Z.log`](offsite-backup/drill-20261211T123356Z.log) e
+[`offsite-backup/drill-20261211T124352Z.log`](offsite-backup/drill-20261211T124352Z.log).
 O job é **somente leitura** o tempo todo: nenhum comando do
 off-site escreve na VM (o `scp` lê; o `sha256sum` remoto lê).
 
