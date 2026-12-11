@@ -54,7 +54,7 @@ function callback.monsterOnDropLoot(monster, corpse)
 	local spawned = Game.createMonster(RottenBloodTaints.BLOODJAW_NAME, position, true, true)
 	if spawned then
 		RottenBloodTaints.bloodjawCount = (RottenBloodTaints.bloodjawCount or 0) + 1
-		logger.info("[rotten-taint] Bloodjaw nasceu em {} {} (taints={}, chance={}%, total={})",
+		logger.info("[rotten-taint] Bloodjaw nasceu em {} {} {} (taints={}, chance={}%, spawn #{})",
 			position.x, position.y, position.z, total, chance, RottenBloodTaints.bloodjawCount)
 	else
 		logger.warn("[rotten-taint] Bloodjaw NAO nasceu em {} {} {}",

@@ -345,3 +345,23 @@ Obs.: no momento do fecho desta auditoria outro agente estava editando
 `data-otservbr-global/world/otservbr-monster.xml` **no repo** (+35 linhas de spawn were/bulltaur, WIP
 dele, não commitado por mim).
 
+## Adendo — delta depois do fecho da varredura (11/12, ~07:40-07:45)
+
+Entre a varredura e o fecho, outro(s) agente(s) escreveram no container e reiniciaram o
+servidor (`StartedAt 2026-12-11T07:40:54Z`). Nova varredura sha256 dos dois lados achou
+**4 arquivos com conteúdo novo só no container** (repo ainda no snapshot anterior).
+Copiados para o repo no commit `4a8c0bf1b` (mesma branch):
+
+| Arquivo | Conteúdo novo que estava só no container |
+|---|---|
+| `data-otservbr-global/scripts/lib/rotten_blood_taints.lua` | salas dos bosses (Murcion, Vemiath, Chagorz, Ichgahal, Bakragore) e o hub dos levers entram na lista de áreas |
+| `data/scripts/eventcallbacks/monster/rotten_blood_bloodjaw.lua` | `logger.info` com `spawn #` do Bloodjaw |
+| `data-otservbr-global/scripts/actions/other/hunt_check.lua` | comando `!mtype <nome>` (checagem direta de nome de monstro) |
+| `data-otservbr-global/npc/teleport_broker.lua` | linha-comentário `-- MUTACAO DE TESTE DO RESTORE` (marcador de teste; candidato a limpeza) |
+
+Fora do escopo (WIP de outro agente, **não** commitado por mim, mas verificado):
+`data-otservbr-global/world/otservbr-monster.xml` (+35 linhas de spawn were/bulltaur; repo == container)
+e, no `zerobot-linux`, `docs/reference/hunts/hunt_check.lua` + `hunts-safe.txt`.
+
+Lição operacional: o container é escrito por vários agentes em paralelo; uma varredura é um
+retrato de instante. Antes de um deploy, repetir a varredura da seção *Verificação*.

@@ -634,6 +634,23 @@ local function cmdExp(query)
 	return table.concat(lines, "\n")
 end
 
+--[[
+	Checagem DIRETA de nome de monstro (prova de resolucao de rotulo):
+	MonsterType(nome) e o lookup case-insensitive do servidor; o nome real no
+	world file vem do proprio indice de spawn. Serve para provar que um rotulo
+	corrigido resolve e para medir "existe mas sem spawn".
+]]
+local function cmdMtype(query)
+	if not query or query == "" then return "mtype: use 'mtype <nome do monstro>'" end
+	local ok, mt = pcall(MonsterType, query)
+	local exists = ok and mt ~= nil
+	loadSpawns()
+	local canonical = spawnLower[lower(query)]
+	local n = canonical and #(spawnPoints[canonical] or {}) or 0
+	return string.format("mtype '%s': MonsterType=%s | nome_no_world=%s | spawns=%d",
+		query, exists and "EXISTE" or "INEXISTENTE", canonical or "-", n)
+end
+
 -- veredito da hunt a partir dos sinais coletados
 local function verdictFor(h, live, expectedFound, landedOk, tileOk, via)
 	if not landedOk then return "pouso_errado" end
@@ -951,6 +968,7 @@ local function runFileCommand(line)
 		return cmdScan(r, token):sub(1, 20000)
 	end
 	if cmd == "exp" then return cmdExp(args) end
+	if cmd == "mtype" then return cmdMtype(args) end
 	if cmd == "names" then
 		local a, b, c = args:match("^(%d*)%s*(%d*)$")
 		local a2, b2, path = namesReport(a, b)
@@ -1034,6 +1052,7 @@ function huntCheck.onSay(player, words, param)
 		return true
 	end
 	if first == "exp" then reply("\n" .. cmdExp(args:match("^exp%s+(.+)$") or "")) return true end
+	if first == "mtype" then reply(cmdMtype(args:match("^mtype%s+(.+)$") or "")) return true end
 	if first == "names" then
 		local a, b, path = namesReport()
 		reply(string.format("names: sem_tipo=%d sem_spawn=%d -> %s", a, b, path))
@@ -1051,7 +1070,7 @@ function huntCheck.onSay(player, words, param)
 		reply(string.format("test: iniciado -> %s", RUNTIME_REPORT))
 		return true
 	end
-	reply(string.format("uso: list [filtro] | tp <nome> | probe X,Y,Z | scan [raio] | exp <nome> | check [de] [ate] | test [de] [ate] | names | status"))
+	reply(string.format("uso: list [filtro] | tp <nome> | probe X,Y,Z | scan [raio] | exp <nome> | mtype <nome> | check [de] [ate] | test [de] [ate] | names | status"))
 	return true
 end
 huntCheck:separator(" ")

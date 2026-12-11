@@ -78,6 +78,18 @@ RottenBloodTaints.AREAS = {
 	{ name = "Putrefactory", element = COMBAT_EARTHDAMAGE, x1 = 33993, x2 = 34128, y1 = 31655, y2 = 31771, z1 = 12, z2 = 15 },
 	{ name = "Darklight Core", element = COMBAT_FIREDAMAGE, x1 = 33982, x2 = 34138, y1 = 31805, y2 = 31933, z1 = 12, z2 = 15 },
 	{ name = "Blood Vestibule", element = nil, x1 = 34050, x2 = 34139, y1 = 31968, y2 = 32066, z1 = 12, z2 = 15 },
+
+	-- Salas dos bosses (specPos de actions_<boss>_lever.lua): as maldicoes
+	-- valem na luta dos filhos e do Bakragore. Vem ANTES do hub, que as
+	-- contem, para o 4o elemento sair certo.
+	{ name = "Murcion (Jaded Roots)", element = COMBAT_DEATHDAMAGE, x1 = 32999, x2 = 33019, y1 = 32359, y2 = 32376, z1 = 15, z2 = 15 },
+	{ name = "Vemiath (Darklight Core)", element = COMBAT_FIREDAMAGE, x1 = 33035, x2 = 33053, y1 = 32327, y2 = 32345, z1 = 15, z2 = 15 },
+	{ name = "Chagorz (Gloom Pillars)", element = COMBAT_ENERGYDAMAGE, x1 = 33034, x2 = 33052, y1 = 32357, y2 = 32376, z1 = 15, z2 = 15 },
+	{ name = "Ichgahal (Putrefactory)", element = COMBAT_EARTHDAMAGE, x1 = 32998, x2 = 33018, y1 = 32326, y2 = 32343, z1 = 15, z2 = 15 },
+	{ name = "Bakragore (luta)", element = nil, x1 = 33034, x2 = 33053, y1 = 32389, y2 = 32410, z1 = 15, z2 = 15 },
+
+	-- Hub dos levers (onde os jogadores esperam). Por ultimo: contem as salas.
+	{ name = "Hub dos levers", element = nil, x1 = 32971, x2 = 33079, y1 = 32336, y2 = 32405, z1 = 15, z2 = 15 },
 }
 
 --[[ Monstros que NAO podem virar Bloodjaw: o proprio Bloodjaw (evita cadeia),
