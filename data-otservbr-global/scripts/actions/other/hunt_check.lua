@@ -1032,7 +1032,7 @@ cmdTick:register()
 -- resultado vai para /data/huntcheck/scanat-report.txt (truncado no 1o do lote).
 ----------------------------------------------------------------------------
 local scanatSeq = 0
-local SCANAT_STEP = 5000
+local SCANAT_STEP = 11000
 local SCANAT_SETTLE = 3500
 local SCANAT_REPORT = CHECK_DIR .. "scanat-report.txt"
 
@@ -1044,22 +1044,24 @@ local function cmdScanAt(x, y, z, r, token)
 	r = tonumber(r) or 8
 	scanatSeq = scanatSeq + 1
 	local seq = scanatSeq
+	local function oneShot(tag)
+		local live = scanAround(x, y, z, r)
+		local parts = {}
+		for _, c in ipairs(live) do parts[#parts + 1] = string.format("%s@%d", c.name, c.d) end
+		local p = actor:getPosition()
+		local fh = io.open(SCANAT_REPORT, (seq == 1 and tag == "t1") and "w" or "a")
+		if fh then
+			fh:write(string.format("%d,%d,%d\t%s\ttile=%s\tchar=%s\tpos=%d,%d,%d\tvivos=%d\t[%s]\n",
+				x, y, z, tag, tileStatus(x, y, z), actor:getName(), p.x, p.y, p.z, #live, table.concat(parts, ", ")))
+			fh:close()
+		end
+		log(string.format("scanat %s %s vivos=%d", fmtCoord(x, y, z), tag, #live))
+	end
 	addEvent(function()
 		if actor:isRemoved() then return end
 		actor:teleportTo(Position(x, y, z))
-		addEvent(function()
-			local live = scanAround(x, y, z, r)
-			local parts = {}
-			for _, c in ipairs(live) do parts[#parts + 1] = string.format("%s@%d", c.name, c.d) end
-			local p = actor:getPosition()
-			local fh = io.open(SCANAT_REPORT, seq == 1 and "w" or "a")
-			if fh then
-				fh:write(string.format("%d,%d,%d\ttile=%s\tchar=%s\tpos=%d,%d,%d\tvivos=%d\t[%s]\n",
-					x, y, z, tileStatus(x, y, z), actor:getName(), p.x, p.y, p.z, #live, table.concat(parts, ", ")))
-				fh:close()
-			end
-			log(string.format("scanat %s vivos=%d", fmtCoord(x, y, z), #live))
-		end, SCANAT_SETTLE)
+		addEvent(function() oneShot("t1") end, SCANAT_SETTLE)
+		addEvent(function() oneShot("t2") end, SCANAT_SETTLE * 2 + 6000)
 	end, (seq - 1) * SCANAT_STEP)
 	return string.format("scanat %s r=%d agendado (#%d)", fmtCoord(x, y, z), r, seq)
 end
