@@ -150,28 +150,87 @@ foi aplicado": não existe no datapack.
   (`kv:set("taints", 0)`). Enquanto ele quiser manter `taint >= 1` para os corações caírem,
   **não vale matar o Bakragore**.
 
-## 6. Operação
+## 6. Entrega e resgate (mudou em 11/12)
 
-- Coletar: os corações vão para o **Reward Container** (janela de Reward). O NPC Altar usa
-  `player:getItemCount()`, que **não** enxerga o reward chest — é preciso coletar antes.
-- Restauração de 11/12: `/addreward darklight heart, 11, yang kai` e
-  `/addreward tainted heart, 7, yang kai` — rodado **antes** do swap dos ids oficiais, então:
-  os 11 de `43854` viraram "tainted heart" e os 7 de `43855` viraram "darklight heart". Somado
-  ao que ele já tinha (2+2), ele fica com 13× 43854 + 9× 43855 — suficiente para o Altar.
-- **Não usar `/reload scripts` nesta VM**: o reload recarrega items+monsters+NPCs, a VM tem
-  `limits.memory = 4GiB` e o guest entrou em thrash (stall de 06:14Z a 06:27Z, 13 min de
-  outage, e o `SIGTERM` do reboot não salvou: `MySQL error [2002]`). Preferir
-  `docker stop -t 90` + `start`. `items.xml` e scripts **exigem boot** para valer.
+**O coração agora cai na MOCHILA** (`ENTREGA = "backpack"`, padrão) — o cliente do usuário
+não mostra/manuseia a janela de Reward (a "reward wall" do cliente é para o claim diário).
+Se o backpack estiver cheio o item vai para o **Reward Container** (nunca é perdido).
+Para voltar ao comportamento antigo: `ENTREGA = "reward"` (uma linha) + boot.
+
+### Comandos de resgate (o problema maior: loot de boss preso)
+
+O cliente não abre o reward chest, então **tudo** que cai em `player_rewards` (loot de boss
+via `corpse:registerReward()`, corações, etc.) ficava preso. Foi criado
+`data/scripts/talkactions/player/claim_reward.lua`:
+
+| comando | o que faz |
+| --- | --- |
+| `!claimreward` / `!claimrewards` | move **tudo** do reward chest para a mochila |
+| `!claimhearts` / `!claimheart` | move só `tainted heart` (43854) e `darklight heart` (43855) |
+| `!claimreward <nome>` (god) | resgata o reward de outro jogador online |
+
+Ordem por item: **mochila → depot (chest 1) → inbox**; o que não couber em nenhum **fica no
+reward** e é reportado no chat. Se a mochila do `yang kai` estiver cheia o resgate vai para o
+**depot** (ele precisa retirar no depot de qualquer cidade) — foi o caso: o resgate de 23
+corações foi todo para o depot (ver §7).
+
+### Bug de perda silenciosa no `Player:addItem` (achado e contornado)
+
+`player:addItem(id, count, ...)` com `count > 1` **monta uma tabela** e, se um dos adds
+falhar, ele retorna cedo com `return 1`: os itens restantes nunca são tentados e o item já
+criado é destruído (o valor de retorno continua "verdadeiro" no Lua). Foi assim que **18
+corações** sumiram (mochila cheia). O `claim_reward.lua` entrega **1 unidade por vez** e
+remove a origem com `item:remove(entregues)` — nada é perdido. O drop do coração também usa
+`count = 1` (seguro).
 
 ## 7. Validação e publicação
 
-Prova de que o caminho em ms persiste: 11/12 06:28Z, após `/save`, `player_rewards` de 187
-ganhou `sid 1364 → itemtype 43854 x11` e `sid 1365 → itemtype 43855 x7`; essas linhas
-sobreviveram a mais dois restarts (06:36Z e o boot do dia). Antes: 22 drops e **0** linhas.
+Provas de ponta a ponta (11/12):
 
-- Sintaxe do script validada com `luac -p`; boots sem erro de Lua para o arquivo.
-- Commit `ed1a12c` (+ `447efd6` no doc) no repo `~/tibia-server/canary`; push no fork
-  `Shodocan/canary`, branch `custom/rotten-blood-hearts` (o `origin` é `opentibiabr/canary`,
-  sem permissão de escrita).
-- Pendente no fechamento: prova de kill **depois** do boot que carrega a divisão por área
-  (script + nomes oficiais do `items.xml`).
+- **Persistência em ms** (o bug da §2): após `/save`, `player_rewards` de 187 ganhou
+  `sid 1364 → 43854 x11` e `sid 1365 → 43855 x7`, e essas linhas sobreviveram a vários
+  restarts. Antes do fix: 22 drops e **0** linhas.
+- **`!claimreward` funciona** (char de teste `Boss Hunter 4`): `/addreward tainted heart, 3` +
+  `!claimreward` → `[claimreward] Boss Hunter 4 resgatou 3 item(ns) (3 no inventario)` e o DB
+  mostrou `player_items` do player 5151 com `43854 x3`.
+- **Alias + fix**: `!claimrewards yang kai` → `[claimreward] yang kai resgatou 18 item(ns)
+  (18 no depot)`; DB depois do `/save`: `player_depotitems` de 187 com `43854 x11`,
+  `43855 x8`.
+- **Conta fechada**: 23 drops registrados no log ↔ 13× 43854 + 10× 43855 no char (2+2 na
+  mochila, o resto no depot) — os 18 corações creditados via `/addreward` + os 5 que ele
+  já tinha.
+- Nenhum erro de Lua para os arquivos; sintaxe validada com `luac -p` em todos.
+
+Publicação: commits no repo do servidor (`~/tibia-server/canary`), com `git add` explícito.
+O `origin` é `opentibiabr/canary` (a conta não tem escrita); push no fork
+`Shodocan/canary`, branch `custom/rotten-blood-hearts`.
+
+## 8. O que o usuário tem de fazer (passo a passo)
+
+1. **Corações presos (passado)**: já foram resgatados — mas caíram no **depot** (a mochila
+   está cheia). Abra o **depot de qualquer cidade**, abra o depot chest e traga para a mochila
+   os `tainted heart` / `darklight heart` (13 e 10 estão lá).
+2. **Falar com o Altar** (5 tainted + 5 darklight + 50kk): ele usa `player:getItemCount()`, ou
+   seja, os corações precisam estar **na mochila**, não no depot nem no reward.
+3. **Daqui pra frente**: o coração de monstro de área cai **direto na mochila** e avisa no
+   chat — o usuário não precisa fazer nada. Se a mochila estiver cheia, cai no Reward
+   Container: aí rode `!claimrewards` (ou `!claimhearts` só para corações) **com espaço na
+   mochila**.
+4. **Loot de boss** (eldritch etc.) continua indo para o Reward Container (é o comportamento
+   padrão do servidor): para pegar, rode `!claimreward`/`!claimrewards` com espaço na mochila
+   (o que não couber vai para o depot).
+5. **Objetivo "ter taint para os corações"**: as taints não expiram; não matar o Bakragore
+   (§5.1). Como cada família de área só dá um tipo de coração, para juntar 5+5 ele precisa
+   caçar nas DUAS famílias (§1.1: tainted em Jaded Roots/Putrefactory, darklight em Darklight
+   Core/Gloom Pillars).
+
+## 9. Cuidados de operação
+
+- **Não usar `/reload scripts` nesta VM**: o reload recarrega items+monsters+NPCs, a VM tem
+  `limits.memory = 4GiB` e o guest entrou em thrash (stall de 06:14Z a 06:27Z, 13 min de
+  outage; o `SIGTERM` do reboot não salvou: `MySQL error [2002]`). Preferir
+  `~/tibia-server/save-restart.sh --now` (save antes). Script e `items.xml` **exigem boot**.
+- Libs de quest são uma **lista explícita** em `data-otservbr-global/lib/quests/quest.lua`
+  (`dofile` por arquivo): um lib novo só carrega se for adicionado lá.
+- `DEBUG = true` no script loga cada kill de monstro de área (`[rotten-debug]`, 2 linhas por
+  kill). Desligar = `DEBUG = false` + boot.

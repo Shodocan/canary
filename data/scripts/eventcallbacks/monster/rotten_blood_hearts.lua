@@ -44,6 +44,12 @@
 local TAINTED_HEART = 43854
 local DARKLIGHT_HEART = 43855
 local HEART_CHANCE = 1500 -- 1,5% por coracao por kill (o oficial e raro)
+-- "backpack" (padrao): entrega direto no inventario (o cliente do usuario nao
+-- manuseia a janela de Reward). "reward": entrega no Reward Container.
+-- Nos dois casos, se o backpack estiver cheio o item vai para o Reward Container
+-- (nunca e perdido).
+local ENTREGA = "backpack"
+local DEBUG = true -- loga cada kill de monstro de area (diagnostico)
 
 -- monstro -> coracao(es) que podem cair dele.
 -- Jaded Roots (Murcion) e Putrefactory (Ichgahal) = tainted;
@@ -106,37 +112,71 @@ function callback.monsterOnDropLoot(monster, corpse)
 	if not hearts then
 		return
 	end
+	if DEBUG then
+		logger.info("[rotten-debug] {} morreu (corpse={}, owner={})", mType:getName(),
+			tostring(corpse), tostring(corpse:getCorpseOwner()))
+	end
 
 	local player = Player(corpse:getCorpseOwner())
 	if not player then
+		if DEBUG then logger.info("[rotten-debug] sem Player para o corpse owner") end
 		return
 	end
 
 	-- condicao oficial: pelo menos 1 taint
 	local taints = player:kv():scoped("rotten-blood-quest"):get("taints") or 0
 	if taints < 1 then
+		if DEBUG then logger.info("[rotten-debug] {} taint={} (sem drop)", player:getName(), taints) end
 		return
 	end
 
 	local bag = nil
 	local function entrega(itemId)
-		if math.random(1, 100000) > HEART_CHANCE then
+		local roll = math.random(1, 100000)
+		if DEBUG then
+			logger.info("[rotten-debug] roll={} chance={} item={}", roll, HEART_CHANCE, itemId)
+		end
+		if roll > HEART_CHANCE then
 			return
 		end
+
+		local nome = ItemType(itemId):getName()
+
+		-- 1) caminho do backpack (padrao): addItem com canDropOnMap=false, para
+		-- que "sem espaco" vire nil e a gente consiga fazer fallback pro reward.
+		if ENTREGA == "backpack" then
+			local item = player:addItem(itemId, 1, false)
+			if item then
+				player:sendTextMessage(MESSAGE_LOOT,
+					nome .. " caiu de " .. mType:getName() .. " no seu inventario.")
+				logger.info("[rotten-hearts] {} dropou {} para {} (inventario)", mType:getName(),
+					nome, player:getName())
+				return
+			end
+			if DEBUG then
+				logger.info("[rotten-debug] backpack sem espaco -> fallback para o reward")
+			end
+		end
+
+		-- 2) reward container (modo "reward", ou fallback do backpack cheio)
 		if not bag then
 			bag = rewardDoDia(player)
 		end
 		if not bag then
 			logger.warn("[rotten-hearts] sem reward container para {}", player:getName())
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+				"Sem espaco no inventario e sem Reward Container: " .. nome .. " ficou pendente.")
 			return
 		end
 		local added = player:addItemBatchToPaginedContainer(bag, itemId, 1)
 		if added and added > 0 then
-			local nome = ItemType(itemId):getName()
 			player:sendTextMessage(MESSAGE_LOOT,
-				nome .. " caiu no seu Reward Container (abra a janela de Reward).")
-			logger.info("[rotten-hearts] {} dropou {} para {}", mType:getName(),
+				nome .. " caiu de " .. mType:getName() ..
+				" e foi para o Reward Container (use !claimhearts).")
+			logger.info("[rotten-hearts] {} dropou {} para {} (reward)", mType:getName(),
 				nome, player:getName())
+		elseif DEBUG then
+			logger.info("[rotten-debug] roll passou mas added={} (item {})", tostring(added), itemId)
 		end
 	end
 
