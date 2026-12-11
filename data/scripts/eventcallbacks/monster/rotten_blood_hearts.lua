@@ -1,11 +1,14 @@
 --[[
-	CUSTOM 08/12/2026: "tainted heart" (43855) e "darklight heart" (43854) nao
-	existiam no items.xml — o npc/altar.lua pedia 5 de cada e nada dropava.
+	CUSTOM 08/12/2026: "tainted heart" e "darklight heart" nao existiam no
+	items.xml — o npc/altar.lua pedia 5 de cada e nada dropava.
 
-	Mecanica OFICIAL (tibiadb.wiki/item/tainted-heart, /darklight-heart):
+	Mecanica OFICIAL (tibiagg.wiki/tainted-heart, /darklight-heart):
 	  "Can be dropped by anyone contributing to the kill of the monsters in the
 	   Rotten Blood Quest areas, but only if they have at least one Bakragore's
 	   Taint. It will be dropped through the Reward Container system."
+	  Cada coracao e das areas da sua regiao:
+	    tainted heart  -> Jaded Roots (Murcion) e Putrefactory (Ichgahal)
+	    darklight heart-> Darklight Core (Vemiath) e Gloom Pillars (Chagorz)
 
 	Ou seja: nao e loot de corpo, nao vem de boss — e dos MONSTROS DAS AREAS e
 	so com taint >= 1.  A entrega vai para o REWARD CONTAINER, agrupada no
@@ -24,28 +27,54 @@
 	relog/restart.  Agora o id do container do dia e em ms, igual ao resto do
 	servidor.
 
+	FIX 11/12/2026 (divisao por area): o clone rolava OS DOIS coracoes em
+	qualquer um dos 22 monstros. Agora cada monstro so rola o coracao da sua
+	regiao (MONSTER_HEARTS). Excecao: "Elder Bloodjaw" nasce em todas as salas
+	e rola os dois.
+
+	Item ids (oficial, conferido em tibiagg): 43854 = tainted heart,
+	43855 = darklight heart. O items.xml do servidor tinha os dois TROCADOS
+	(43854 = darklight heart, 43855 = tainted heart) — corrigido junto.
+
 	Observacao: o coracao NAO vai para o corpo. Para o NPC Altar contar
 	(getItemCount) o jogador precisa abrir a Reward Chest e coletar.
 
 	Ajuste fino: HEART_CHANCE (escala 1..100000; 100000 = 100%).
 ]]
-local TAINTED_HEART = 43855
-local DARKLIGHT_HEART = 43854
+local TAINTED_HEART = 43854
+local DARKLIGHT_HEART = 43855
 local HEART_CHANCE = 1500 -- 1,5% por coracao por kill (o oficial e raro)
 
--- monstros das areas do Rotten Blood (os 22 de monster/quests/rotten_blood)
-local AREA_MONSTERS = {
-	["Bloated Man-Maggot"] = true, ["Converter"] = true,
-	["Darklight Construct"] = true, ["Darklight Emitter"] = true,
-	["Darklight Matter"] = true, ["Darklight Source"] = true,
-	["Darklight Striker"] = true, ["Echo Of Chagorz"] = true,
-	["Echo Of Ichgahal"] = true, ["Echo Of Murcion"] = true,
-	["Echo Of Vemiath"] = true, ["Elder Bloodjaw"] = true,
-	["Meandering Mushroom"] = true, ["Mushroom"] = true,
-	["Mycobiontic Beetle"] = true, ["Oozing Carcass"] = true,
-	["Oozing Corpus"] = true, ["Rotten Man-Maggot"] = true,
-	["Sopping Carcass"] = true, ["Sopping Corpus"] = true,
-	["Walking Pillar"] = true, ["Wandering Pillar"] = true,
+-- monstro -> coracao(es) que podem cair dele.
+-- Jaded Roots (Murcion) e Putrefactory (Ichgahal) = tainted;
+-- Darklight Core (Vemiath) e Gloom Pillars (Chagorz) = darklight.
+-- (spawns conferidos em data-otservbr-global/world/otservbr-monster.xml)
+local MONSTER_HEARTS = {
+	-- Jaded Roots / Putrefactory (tainted heart)
+	["Mycobiontic Beetle"] = { TAINTED_HEART },
+	["Bloated Man-Maggot"] = { TAINTED_HEART },
+	["Oozing Corpus"] = { TAINTED_HEART },
+	["Sopping Corpus"] = { TAINTED_HEART },
+	["Oozing Carcass"] = { TAINTED_HEART },
+	["Sopping Carcass"] = { TAINTED_HEART },
+	["Rotten Man-Maggot"] = { TAINTED_HEART },
+	["Meandering Mushroom"] = { TAINTED_HEART },
+	["Mushroom"] = { TAINTED_HEART }, -- invocado por Murcion e Ichgahal
+	["Echo Of Murcion"] = { TAINTED_HEART },
+	["Echo Of Ichgahal"] = { TAINTED_HEART },
+	-- Darklight Core / Gloom Pillars (darklight heart)
+	["Darklight Construct"] = { DARKLIGHT_HEART },
+	["Darklight Emitter"] = { DARKLIGHT_HEART },
+	["Darklight Matter"] = { DARKLIGHT_HEART },
+	["Darklight Source"] = { DARKLIGHT_HEART },
+	["Darklight Striker"] = { DARKLIGHT_HEART },
+	["Wandering Pillar"] = { DARKLIGHT_HEART },
+	["Walking Pillar"] = { DARKLIGHT_HEART },
+	["Converter"] = { DARKLIGHT_HEART },
+	["Echo Of Vemiath"] = { DARKLIGHT_HEART },
+	["Echo Of Chagorz"] = { DARKLIGHT_HEART },
+	-- nasce em todas as salas de boss: rola os dois
+	["Elder Bloodjaw"] = { TAINTED_HEART, DARKLIGHT_HEART },
 }
 
 -- o rewardId do servidor e um timestamp em MILISSEGUNDOS (ver systemTime()).
@@ -70,7 +99,11 @@ function callback.monsterOnDropLoot(monster, corpse)
 		return
 	end
 	local mType = monster:getType()
-	if not mType or not AREA_MONSTERS[mType:getName()] then
+	if not mType then
+		return
+	end
+	local hearts = MONSTER_HEARTS[mType:getName()]
+	if not hearts then
 		return
 	end
 
@@ -107,8 +140,9 @@ function callback.monsterOnDropLoot(monster, corpse)
 		end
 	end
 
-	entrega(TAINTED_HEART)
-	entrega(DARKLIGHT_HEART)
+	for _, itemId in ipairs(hearts) do
+		entrega(itemId)
+	end
 end
 
 callback:register()

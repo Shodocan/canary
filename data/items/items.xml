@@ -2675,7 +2675,7 @@
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentpoison" value="20"/>
 		<attribute key="absorbpercentfire" value="-10"/>
-		<attribute key="charges" value="200"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="500"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="60"/>
@@ -2688,7 +2688,7 @@
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentice" value="20"/>
 		<attribute key="absorbpercentenergy" value="-10"/>
-		<attribute key="charges" value="200"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="500"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="60"/>
@@ -2701,7 +2701,7 @@
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentpoison" value="-10"/>
 		<attribute key="absorbpercentenergy" value="20"/>
-		<attribute key="charges" value="200"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="500"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="60"/>
@@ -2714,7 +2714,7 @@
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentice" value="-10"/>
 		<attribute key="absorbpercentfire" value="20"/>
-		<attribute key="charges" value="200"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="500"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="60"/>
@@ -3110,7 +3110,7 @@
 	<item id="907" article="a" name="shapeshifter ring">
 		<attribute key="primarytype" value="rings"/>
 		<attribute key="description" value="It will only work for a few days after the challenge of Kurik has been won"/>
-		<attribute key="duration" value="36000"/>
+		<attribute key="duration" value="3600000"/>
 		<attribute key="weight" value="80"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="ring"/>
@@ -3119,7 +3119,7 @@
 	<item id="908" article="a" name="shapeshifter ring">
 		<attribute key="primarytype" value="rings"/>
 		<attribute key="description" value="It will only work for a few days after the challenge of Kurik has been won"/>
-		<attribute key="duration" value="36000"/>
+		<attribute key="duration" value="3600000"/>
 		<attribute key="weight" value="80"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="ring"/>
@@ -6657,7 +6657,7 @@
 		<attribute key="primarytype" value="amulets and necklaces"/>
 		<attribute key="weight" value="490"/>
 		<attribute key="script" value="moveevent">
-			<attribute key="slot" value="necklace"/>
+			<attribute key="slot" value="ring"/>
 		</attribute>
 	</item>
 	<item id="3009" article="a" name="bronze necklace">
@@ -6855,7 +6855,7 @@
 		<attribute key="showCharges" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentenergy" value="10"/>
-		<attribute key="charges" value="200"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="290"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="necklace"/>
@@ -6886,7 +6886,7 @@
 		<attribute key="absorbpercentice" value="20"/>
 		<attribute key="absorbpercentholy" value="20"/>
 		<attribute key="absorbpercentdeath" value="20"/>
-		<attribute key="charges" value="20"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="100"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="ring"/>
@@ -6948,7 +6948,7 @@
 		<attribute key="showCharges" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentpoison" value="10"/>
-		<attribute key="charges" value="200"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="500"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="necklace"/>
@@ -6968,7 +6968,7 @@
 		<attribute key="showCharges" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentmanadrain" value="20"/>
-		<attribute key="charges" value="200"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="500"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="necklace"/>
@@ -7246,7 +7246,7 @@
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="80"/>
 		<attribute key="absorbpercentdeath" value="80"/>
-		<attribute key="charges" value="5"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="700"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="necklace"/>
@@ -7263,7 +7263,7 @@
 		<attribute key="absorbpercentice" value="5"/>
 		<attribute key="absorbpercentholy" value="5"/>
 		<attribute key="absorbpercentdeath" value="5"/>
-		<attribute key="charges" value="50"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="270"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="necklace"/>
@@ -7274,7 +7274,7 @@
 		<attribute key="showCharges" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentlifedrain" value="20"/>
-		<attribute key="charges" value="150"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="380"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="necklace"/>
@@ -7285,7 +7285,7 @@
 		<attribute key="showCharges" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="6"/>
-		<attribute key="charges" value="250"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="550"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="necklace"/>
@@ -7296,7 +7296,7 @@
 		<attribute key="showCharges" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentfire" value="8"/>
-		<attribute key="charges" value="200"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="630"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="necklace"/>
@@ -7307,7 +7307,7 @@
 		<attribute key="invisible" value="1"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
-		<attribute key="duration" value="600"/>
+		<attribute key="duration" value="60000"/>
 		<attribute key="transformdeequipto" value="3049"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="100"/>
@@ -7319,7 +7319,7 @@
 		<attribute key="primarytype" value="rings"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="skillfist" value="6"/>
-		<attribute key="duration" value="1800"/>
+		<attribute key="duration" value="180000"/>
 		<attribute key="transformdeequipto" value="3050"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="80"/>
@@ -7332,7 +7332,7 @@
 		<attribute key="manashield" value="1"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
-		<attribute key="duration" value="600"/>
+		<attribute key="duration" value="60000"/>
 		<attribute key="transformdeequipto" value="3051"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="80"/>
@@ -7349,7 +7349,7 @@
 		<attribute key="managain" value="8"/>
 		<attribute key="healthticks" value="6000"/>
 		<attribute key="healthgain" value="2"/>
-		<attribute key="duration" value="1200"/>
+		<attribute key="duration" value="120000"/>
 		<attribute key="transformdeequipto" value="3052"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="80"/>
@@ -7360,7 +7360,7 @@
 	<item id="3090" article="a" name="time ring">
 		<attribute key="primarytype" value="rings"/>
 		<attribute key="speed" value="30"/>
-		<attribute key="duration" value="600"/>
+		<attribute key="duration" value="60000"/>
 		<attribute key="transformdeequipto" value="3053"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="90"/>
@@ -7402,7 +7402,7 @@
 		<attribute key="primarytype" value="rings"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="skillsword" value="4"/>
-		<attribute key="duration" value="1800"/>
+		<attribute key="duration" value="180000"/>
 		<attribute key="transformdeequipto" value="3091"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="90"/>
@@ -7414,7 +7414,7 @@
 		<attribute key="primarytype" value="rings"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="skillaxe" value="4"/>
-		<attribute key="duration" value="1800"/>
+		<attribute key="duration" value="180000"/>
 		<attribute key="transformdeequipto" value="3092"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="90"/>
@@ -7426,7 +7426,7 @@
 		<attribute key="primarytype" value="rings"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="skillclub" value="4"/>
-		<attribute key="duration" value="1800"/>
+		<attribute key="duration" value="180000"/>
 		<attribute key="transformdeequipto" value="3093"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="90"/>
@@ -7458,7 +7458,7 @@
 		<attribute key="suppressdrunk" value="1"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
-		<attribute key="duration" value="3600"/>
+		<attribute key="duration" value="360000"/>
 		<attribute key="transformdeequipto" value="3097"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="110"/>
@@ -17270,7 +17270,7 @@
 		<attribute key="showduration" value="1"/>
 		<attribute key="absorbpercentdeath" value="5"/>
 		<attribute key="skillshield" value="-10"/>
-		<attribute key="duration" value="480"/>
+		<attribute key="duration" value="48000"/>
 		<attribute key="transformdeequipto" value="6299"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="armor" value="1"/>
@@ -24982,7 +24982,7 @@
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="60"/>
 		<attribute key="absorbpercentfire" value="40"/>
-		<attribute key="charges" value="5"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="700"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="80"/>
@@ -24996,7 +24996,7 @@
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="60"/>
 		<attribute key="absorbpercentpoison" value="40"/>
-		<attribute key="charges" value="5"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="700"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="80"/>
@@ -25023,7 +25023,7 @@
 		<attribute key="showCharges" value="1"/>
 		<attribute key="absorbpercentphysical" value="60"/>
 		<attribute key="absorbpercentenergy" value="40"/>
-		<attribute key="charges" value="5"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="700"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="80"/>
@@ -26101,7 +26101,7 @@
 	<item id="9803" article="a" name="friendship amulet">
 		<attribute key="primarytype" value="amulets and necklaces"/>
 		<attribute key="description" value="It shines as beautifully as a good friendship. This amulet was rewarded by Tibiafriends"/>
-		<attribute key="duration" value="2"/>
+		<attribute key="duration" value="200"/>
 		<attribute key="decayTo" value="9802"/>
 		<attribute key="weight" value="520"/>
 	</item>
@@ -29112,7 +29112,8 @@
 	</item>
 	<item fromid="11696" toid="11697" article="a" name="statue"/>
 	<item id="11698" article="a" name="loot bag">
-		<attribute key="containersize" value="60"/>
+		<!-- Customizacao task-9: Loot Bag (peso 0). capacidade 255 = maximo do protocolo (sendContainer manda uint8); 1000 truncava para 232 no cliente -->
+		<attribute key="containersize" value="255"/>
 		<attribute key="weight" value="0"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="slot" value="backpack"/>
@@ -30635,7 +30636,7 @@
 		<attribute key="description" value="If you wear it on your ring slot, it will boost your health regeneration when you're not hungry"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
-		<attribute key="duration" value="600"/>
+		<attribute key="duration" value="60000"/>
 		<attribute key="transformdeequipto" value="12669"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="80"/>
@@ -34141,7 +34142,7 @@
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="15"/>
 		<attribute key="absorbpercentpoison" value="10"/>
-		<attribute key="charges" value="750"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="410"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="150"/>
@@ -34216,7 +34217,7 @@
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="10"/>
 		<attribute key="absorbpercentenergy" value="15"/>
-		<attribute key="charges" value="750"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="650"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="150"/>
@@ -34860,7 +34861,7 @@
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="10"/>
 		<attribute key="absorbpercentenergy" value="8"/>
-		<attribute key="duration" value="3600"/>
+		<attribute key="duration" value="360000"/>
 		<attribute key="transformdeequipto" value="16114"/>
 		<attribute key="decayTo" value="0"/>
 		<attribute key="weight" value="105"/>
@@ -42026,7 +42027,7 @@
 		<attribute key="absorbpercentice" value="10"/>
 		<attribute key="absorbpercentholy" value="10"/>
 		<attribute key="absorbpercentdeath" value="10"/>
-		<attribute key="charges" value="20"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="220"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="75"/>
@@ -44159,7 +44160,7 @@ Awarded by TibiaMagazine.com.ve"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentphysical" value="6"/>
-		<attribute key="duration" value="3600"/>
+		<attribute key="duration" value="360000"/>
 		<attribute key="decayTo" value="22060"/>
 		<attribute key="transformDeEquipTo" value="22061"/>
 		<attribute key="armor" value="3"/>
@@ -57146,7 +57147,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="absorbpercentphysical" value="7"/>
 		<attribute key="absorbpercentpoison" value="24"/>
 		<attribute key="skilldist" value="3"/>
-		<attribute key="duration" value="3600"/>
+		<attribute key="duration" value="360000"/>
 		<attribute key="decayTo" value="29428"/>
 		<attribute key="armor" value="3"/>
 		<attribute key="weight" value="430"/>
@@ -57176,7 +57177,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="absorbpercentphysical" value="5"/>
 		<attribute key="absorbpercentenergy" value="18"/>
 		<attribute key="skilldist" value="3"/>
-		<attribute key="duration" value="7200"/>
+		<attribute key="duration" value="720000"/>
 		<attribute key="decayTo" value="29429"/>
 		<attribute key="armor" value="2"/>
 		<attribute key="weight" value="650"/>
@@ -57461,7 +57462,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="transformDeEquipTo" value="30403"/>
 		<attribute key="magiclevelpoints" value="3"/>
 		<attribute key="showduration" value="1"/>
-		<attribute key="duration" value="7200"/>
+		<attribute key="duration" value="720000"/>
 		<attribute key="decayTo" value="30401"/>
 		<attribute key="armor" value="2"/>
 		<attribute key="weight" value="500"/>
@@ -59295,7 +59296,7 @@ hands of its owner. Granted by TibiaRoyal.com"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentfire" value="6"/>
-		<attribute key="duration" value="3600"/>
+		<attribute key="duration" value="360000"/>
 		<attribute key="transformdeequipto" value="31557"/>
 		<attribute key="decayTo" value="31621"/>
 		<attribute key="weight" value="90"/>
@@ -71814,7 +71815,7 @@ Granted by TibiaGoals.com"/>
 		<attribute key="transformDeEquipTo" value="39177"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showattributes" value="1"/>
-		<attribute key="duration" value="10800"/>
+		<attribute key="duration" value="1080000"/>
 		<attribute key="decayTo" value="39179"/>
 		<attribute key="weight" value="95"/>
 		<attribute key="script" value="moveevent">
@@ -71865,7 +71866,7 @@ Granted by TibiaGoals.com"/>
 		<attribute key="transformDeEquipTo" value="39180"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showattributes" value="1"/>
-		<attribute key="duration" value="10800"/>
+		<attribute key="duration" value="1080000"/>
 		<attribute key="decayTo" value="39182"/>
 		<attribute key="weight" value="85"/>
 		<attribute key="script" value="moveevent">
@@ -71916,7 +71917,7 @@ Granted by TibiaGoals.com"/>
 		<attribute key="transformDeEquipTo" value="39183"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showattributes" value="1"/>
-		<attribute key="duration" value="10800"/>
+		<attribute key="duration" value="1080000"/>
 		<attribute key="decayTo" value="39185"/>
 		<attribute key="weight" value="90"/>
 		<attribute key="script" value="moveevent">
@@ -71967,7 +71968,7 @@ Granted by TibiaGoals.com"/>
 		<attribute key="transformDeEquipTo" value="39186"/>
 		<attribute key="showattributes" value="1"/>
 		<attribute key="showduration" value="1"/>
-		<attribute key="duration" value="10800"/>
+		<attribute key="duration" value="1080000"/>
 		<attribute key="decayTo" value="39188"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="400"/>
@@ -72174,7 +72175,7 @@ Granted by TibiaGoals.com"/>
 		<attribute key="transformDeEquipTo" value="39233"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showattributes" value="1"/>
-		<attribute key="duration" value="7200"/>
+		<attribute key="duration" value="720000"/>
 		<attribute key="decayTo" value="39235"/>
 		<attribute key="weight" value="480"/>
 		<attribute key="script" value="moveevent">
@@ -75599,6 +75600,26 @@ Granted by TibiaGoals.com"/>
 		<attribute key="primarytype" value="creature products"/>
 		<attribute key="weight" value="100"/>
 	</item>
+	<item id="43854" article="a" name="tainted heart">
+		<!-- CUSTOM 08/12/2026: existia so a referencia no npc/altar.lua; o item
+		     nao existia no items.xml, entao nao dropava. Material do Crimson
+		     Offering (Sanguine Set). Dropa dos monstros das areas JADED ROOTS
+		     (Murcion) e PUTREFACTORY (Ichgahal) com pelo menos 1 Bakragore's
+		     Taint, via reward container (rotten_blood_hearts.lua).
+		     11/12/2026: o id oficial de tainted heart e 43854 (tibiagg) — os dois
+		     estavam com nome trocado. -->
+		<attribute key="loottype" value="creature products"/>
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="weight" value="100"/>
+	</item>
+	<item id="43855" article="a" name="darklight heart">
+		<!-- CUSTOM 08/12/2026: idem 43854 (o altar pede 5 de cada + 50kk).
+		     11/12/2026: o id oficial de darklight heart e 43855 (tibiagg); dropa
+		     das areas DARKLIGHT CORE (Vemiath) e GLOOM PILLARS (Chagorz). -->
+		<attribute key="loottype" value="creature products"/>
+		<attribute key="primarytype" value="creature products"/>
+		<attribute key="weight" value="100"/>
+	</item>
 	<item id="43853" article="a" name="darklight core">
 		<attribute key="loottype" value="creature products"/>
 		<attribute key="primarytype" value="creature products"/>
@@ -77382,7 +77403,7 @@ Granted by TibiaGoals.com"/>
 		<attribute key="showCharges" value="1"/>
 		<attribute key="showAttributes" value="1"/>
 		<attribute key="absorbpercentmanadrain" value="30"/>
-		<attribute key="charges" value="200"/>
+		<attribute key="charges" value="60000"/>
 		<attribute key="weight" value="80"/>
 		<attribute key="script" value="moveevent">
 			<attribute key="level" value="100"/>
@@ -83015,7 +83036,7 @@ Granted by TibiaGoals.com"/>
 		<attribute key="transformDeEquipTo" value="50147"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showattributes" value="1"/>
-		<attribute key="duration" value="10800"/>
+		<attribute key="duration" value="1080000"/>
 		<attribute key="decayTo" value="39182"/>
 		<attribute key="weight" value="85"/>
 		<attribute key="script" value="moveevent">
@@ -83114,7 +83135,7 @@ Granted by TibiaGoals.com"/>
 		<attribute key="transformDeEquipTo" value="50154"/>
 		<attribute key="showduration" value="1"/>
 		<attribute key="showattributes" value="1"/>
-		<attribute key="duration" value="7200"/>
+		<attribute key="duration" value="720000"/>
 		<attribute key="decayTo" value="50156"/>
 		<attribute key="weight" value="450"/>
 		<attribute key="script" value="moveevent">
@@ -85286,5 +85307,74 @@ Granted by TibiaGoals.com"/>
 	<item id="51978" article="a" name="bounty talisman">
 		<attribute key="primarytype" value="extra slot"/>
 		<attribute key="weight" value="75"/>
+	</item>
+	<item id="52732" article="the" name="Soul of the Solo">
+		<!-- Customizacao (servidor solo): ITEM GOD "Soul of the Solo" -->
+		<attribute key="slottype" value="ring"/>
+		<attribute key="primarytype" value="amulets and necklaces"/>
+		<attribute key="description" value="A alma de quem caca sozinho, presa em um amuleto. Concede poder divino ao seu portador."/>
+		<attribute key="weight" value="0"/>
+		<attribute key="script" value="moveevent">
+			<attribute key="slot" value="ring"/>
+		</attribute>
+		<attribute key="absorbpercentphysical" value="50"/>
+		<attribute key="absorbpercentfire" value="50"/>
+		<attribute key="absorbpercentice" value="50"/>
+		<attribute key="absorbpercentearth" value="50"/>
+		<attribute key="absorbpercentenergy" value="50"/>
+		<attribute key="absorbpercentholy" value="50"/>
+		<attribute key="absorbpercentdeath" value="50"/>
+		<attribute key="absorbpercentdrown" value="50"/>
+		<attribute key="absorbpercentlifedrain" value="50"/>
+		<attribute key="absorbpercentmanadrain" value="50"/>
+		<attribute key="criticalhitchance" value="2000"/>
+		<attribute key="criticalhitdamage" value="5000"/>
+		<attribute key="lifeleechchance" value="100"/>
+		<attribute key="lifeleechamount" value="3000"/>
+		<attribute key="manaleechchance" value="100"/>
+		<attribute key="manaleechamount" value="2000"/>
+	</item>
+	<item id="53074" article="a" name="backpack of 100 slots">
+		<!-- Customizacao (servidor solo): mochila de 100 slots.
+		     Apar�ncia 53074 "adventurer backpack" j� existe no appearances.dat do cliente 15.25
+		     (id estava livre no items.xml: o servidor cria o ItemType a partir do appearances.dat
+		     e este bloco d� nome/peso/capacidade). containersize 100 (max do protocolo = 255).
+		     Equip�vel no slot de backpack (clothes slot 3 na apar�ncia + slottype expl�cito). -->
+		<attribute key="slottype" value="backpack"/>
+		<attribute key="primarytype" value="containers"/>
+		<attribute key="containersize" value="100"/>
+		<attribute key="weight" value="1800"/>
+		<attribute key="description" value="A roomy backpack that holds 100 items."/>
+	</item>
+	<!-- BOSS TELEPORTER por faixa de level (2026-12-07): item novo do servidor solo.
+	     Sprite: crystal ball do cliente (appearance 48179, "usable+take", id livre). -->
+	<item id="48179" article="a" name="boss teleport crystal">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="Use it (or say !boss) to open the boss teleporter by level range."/>
+		<attribute key="weight" value="45"/>
+	</item>
+	<!-- CITY TELEPORTER (2026-12-11): item novo do servidor solo.
+	     Sprite: globo (appearance 48197 do appearances.dat do cliente 15.25; o
+	     cliente e o servidor usam o MESMO appearances.dat, sha256 aa44a154...;
+	     id livre no items.xml e nao usado por nenhum script/NPC; flags do
+	     appearances: usable + cumulative + pega/andavel).
+	     Use o item (ou !city / !cidade) para abrir a janela de teleporte para
+	     TODAS as cidades (templo de cada town). Nao consome o item. -->
+	<item id="48197" article="a" name="city teleport globe">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="Use it (or say !city) to teleport to the temple of any city."/>
+		<attribute key="weight" value="45"/>
+	</item>
+	<!-- TIER UP CRYSTAL (2026-12-07, agent-73): item novo do servidor solo.
+	     Aparencia 49909 "demonic core essence" do appearances.dat do cliente 15.25
+	     (cliente e servidor usam o MESMO arquivo, sha256 aa44a154...; id livre no
+	     items.xml: o servidor cria o ItemType do appearances.dat e este bloco da
+	     nome/descricao/peso; flags do appearances: usable + take + cumulative).
+	     Sobe +1 tier de armadura via Exaltation Forge (Item:setTier) e e consumido
+	     no uso. Vendido no Teleport Broker por 10.000 forge dusts. -->
+	<item id="49909" article="a" name="tier up crystal" plural="tier up crystals">
+		<attribute key="primarytype" value="quest items"/>
+		<attribute key="description" value="Use it with an armor (equipped or in your backpack) to raise its Exaltation Forge tier by 1, up to tier 10. Consumed on use. Sold by the Teleport Broker for 10.000 forge dusts."/>
+		<attribute key="weight" value="20"/>
 	</item>
 </items>
