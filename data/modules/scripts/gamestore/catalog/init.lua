@@ -1,4 +1,9 @@
+-- Customizacao task-9: inclui as categorias do servidor solo
 local modules = {
+	"solo_supplies",
+	"solo_imbuements",
+	"solo_extras",
+	"solo_charm_points",
 	"premium_time",
 	"consumables",
 	"consumables_blessings",

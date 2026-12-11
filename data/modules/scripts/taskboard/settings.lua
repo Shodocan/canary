@@ -131,6 +131,25 @@ return function(api)
 		stateScope = "task-board",
 		stateVersion = 1,
 		preferenceSlots = 5,
+		-- CUSTOM (2026-12-05): progresso de tasks x20.
+		-- Cada monstro morto credita N "kills" no Task Board (bounty diaria,
+		-- semanal "qualquer criatura" e semanal por criatura) em vez de 1.
+		-- O incremento continua limitado por task.required (math.min), entao
+		-- nenhuma task estoura o cap; a ultima kill fecha a task normalmente.
+		killProgressMultiplier = 20,
+		-- CUSTOM (2026-12-07): REWARDS x20 ao COMPLETAR tasks (bounty diaria,
+		-- semanal de kills e semanal de entrega de item). Diferente do
+		-- killProgressMultiplier (que multiplica o PROGRESSO), este multiplica o
+		-- que a task PAGA: experiencia, task points (bounty/weekly), bounty
+		-- points e soulseals. Aplicado em:
+		--   rules.calculateWeeklyExperience  -> xp semanal (display + pagamento)
+		--   rules.generateBounty             -> xp da bounty (display + pagamento)
+		--   rules.claimBounty                -> bounty points creditados
+		--   api.config.weekly.* (abaixo)     -> pontos/seals semanais, que sao
+		--     recalculados de killsCompleted/itemsCompleted em
+		--     rules.refreshWeeklyCompletionTotals e state.lua (logo vale para
+		--     acumulo, display do window e pagamento em rules.finalizeWeekly).
+		rewardMultiplier = 20,
 		bounty = {
 			slotCount = 3,
 			maxDailyRerolls = 10,
@@ -257,6 +276,64 @@ return function(api)
 
 	function api.isEnabled()
 		return api.config.enabled == true
+	end
+
+	-- CUSTOM (2026-12-07): multiplica um REWARD pelo config.rewardMultiplier
+	-- (default 20, nunca menor que 1). Usado no xp/pontos das tasks.
+	function api.rewardAmount(value)
+		local amount = math.floor(api.toFiniteNumber(value, 0))
+		local multiplier = math.floor(api.toFiniteNumber(api.config.rewardMultiplier, 1))
+		if multiplier < 1 then
+			multiplier = 1
+		end
+		return math.floor(amount * multiplier)
+	end
+
+	-- CUSTOM (2026-12-07): registro (por player) dos task points que o Task
+	-- Board creditou e que NAO vem de uma hunting task nativa. O watcher
+	-- data/scripts/globalevents/custom_huntingtask_reward.lua aplica x20 no
+	-- reward das hunting tasks; sem esta marca ele multiplicaria de novo o
+	-- pagamento semanal do Task Board / reembolso da shop / comando de GM.
+	-- Vive em _G porque o globalevent e os modulos compartilham o mesmo estado
+	-- Lua do servidor.
+	function api.markExternalTaskPoints(player, amount)
+		if not player or type(amount) ~= "number" or amount <= 0 then
+			return
+		end
+		if type(player.getId) ~= "function" then
+			return
+		end
+		local external = rawget(_G, "CustomTaskPointsExternal")
+		if type(external) ~= "table" then
+			external = {}
+			_G.CustomTaskPointsExternal = external
+		end
+		local playerId = player:getId()
+		external[playerId] = (external[playerId] or 0) + math.floor(amount)
+	end
+
+	-- CUSTOM (2026-12-07): pontos e soulseals semanais sao RECALCULADOS a partir
+	-- de killsCompleted/itemsCompleted usando estes tres valores (rules e
+	-- state.lua), entao multiplicar aqui propaga o x20 para todo o ciclo
+	-- (acumulo, display do window e o pagamento final em finalizeWeekly).
+	do
+		local multiplier = math.floor(api.toFiniteNumber(api.config.rewardMultiplier, 1))
+		if multiplier < 1 then
+			multiplier = 1
+		end
+		api.config.weekly.killCompletionPoints = api.config.weekly.killCompletionPoints * multiplier
+		api.config.weekly.itemCompletionPoints = api.config.weekly.itemCompletionPoints * multiplier
+		api.config.weekly.completionSeals = api.config.weekly.completionSeals * multiplier
+	end
+
+	-- CUSTOM (2026-12-05): quantas "kills" cada monstro morto vale nas tasks.
+	-- Default 20 (config.killProgressMultiplier); nunca menor que 1.
+	function api.killProgressAmount()
+		local amount = math.floor(api.toFiniteNumber(api.config.killProgressMultiplier, 1))
+		if amount < 1 then
+			amount = 1
+		end
+		return amount
 	end
 
 	function api.isTaskboardEligible(player)

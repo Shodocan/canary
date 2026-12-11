@@ -102,6 +102,10 @@ return function(api)
 				return false, current, "task points unavailable"
 			end
 
+			-- CUSTOM (2026-12-07): nao e reward de hunting task -> nao multiplicar.
+			if type(api.markExternalTaskPoints) == "function" then
+				api.markExternalTaskPoints(player, amount)
+			end
 			local ok, result = pcall(player.addTaskHuntingPoints, player, amount)
 			if not ok or result == nil or result == false then
 				return false, current, "task points unavailable"

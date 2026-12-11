@@ -34,6 +34,12 @@ GameStore.OfferTypes = {
 	OFFER_TYPE_WEEKLY_TASK_EXPANSION = 25,
 	OFFER_TYPE_ITEM_BED = 26,
 	OFFER_TYPE_ITEM_UNIQUE = 27,
+	-- CUSTOM (2026-12-07): compra de CHARM POINTS (moeda do Bestiary/Charms).
+	-- Tipo novo para nao colidir com OFFER_TYPE_CHARMS (19 = "Charm Expansion",
+	-- compra unica que liga charmExpansion). O cliente so recebe o "preview type"
+	-- (convertType) + o byte de "configure", entao um tipo novo cai em
+	-- SHOW_NONE/SHOW_NORMAL = tile normal com o icone do catalogo.
+	OFFER_TYPE_CHARM_POINTS = 28,
 }
 
 GameStore.SubActions = {
@@ -54,6 +60,14 @@ GameStore.SubActions = {
 	WEEKLY_TASK_EXPANSION = 14,
 	PREY_THIRDSLOT_REDIRECT = 15,
 	PREY_WILDCARD_BUNDLE = 16,
+	PREY_WILDCARD_BUNDLE_10 = 17,
+	PREY_WILDCARD_BUNDLE_100 = 18,
+	-- CUSTOM (2026-12-07): ofertas de Charm Points. O id e o proprio
+	-- SubAction (unico no catalogo, ids 19/20/21 estavam livres) e o `count`
+	-- da oferta e a QUANTIDADE de charm points entregue.
+	CHARM_POINTS_100 = 19,
+	CHARM_POINTS_500 = 20,
+	CHARM_POINTS_2000 = 21,
 }
 
 GameStore.ActionType = {
@@ -173,7 +187,7 @@ GameStore.DefaultDescriptions = {
 }
 
 GameStore.ItemLimit = {
-	PREY_WILDCARD = 50,
+	PREY_WILDCARD = 200,
 	INSTANT_REWARD_ACCESS = 90,
 	EXPBOOST = 6,
 	HIRELING = 10,
