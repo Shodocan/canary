@@ -107166,8 +107166,8 @@
 	</monster>
 	<monster centerx="32070" centery="31839" centerz="10" radius="3">
 		<monster name="Skeleton" x="-3" y="-1" z="10" spawntime="90" />
-		<monster name="Skeleton" x="-3" y="-1" z="10" spawntime="90" />
-		<monster name="Juvenile Cyclops" x="-3" y="-1" z="10" spawntime="90" />
+		<monster name="Skeleton" x="-4" y="3" z="10" spawntime="90" />
+		<monster name="Juvenile Cyclops" x="1" y="-6" z="10" spawntime="90" />
 	</monster>
 	<monster centerx="32084" centery="31839" centerz="10" radius="3">
 		<monster name="Brittle Skeleton" x="1" y="-1" z="10" spawntime="90" />
@@ -169322,9 +169322,9 @@
 	</monster>
 	<monster centerx="32033" centery="31925" centerz="14" radius="1">
 		<monster name="Crazed Summer Rearguard" x="0" y="-1" z="14" spawntime="60" />
-		<monster name="Insane Siren" x="0" y="-1" z="14" spawntime="60" />
+		<monster name="Insane Siren" x="-1" y="-2" z="14" spawntime="60" />
 		<monster name="Thanatursus" x="-1" y="0" z="14" spawntime="60" />
-		<monster name="Crazed Summer Vanguard" x="-1" y="0" z="14" spawntime="60" />
+		<monster name="Crazed Summer Vanguard" x="-2" y="-1" z="14" spawntime="60" />
 		<monster name="Arachnophobica" x="-1" y="-1" z="14" spawntime="60" />
 	</monster>
 	<monster centerx="32176" centery="31925" centerz="14" radius="1">
@@ -170751,7 +170751,7 @@
 	<monster centerx="32915" centery="32264" centerz="14" radius="4">
 		<monster name="Demon" x="0" y="-1" z="14" spawntime="90" />
 		<monster name="Demon" x="1" y="-1" z="14" spawntime="90" />
-		<monster name="Demon" x="1" y="-1" z="14" spawntime="90" />
+		<monster name="Demon" x="-1" y="-3" z="14" spawntime="90" />
 	</monster>
 	<monster centerx="33789" centery="32264" centerz="14" radius="1">
 		<monster name="Makeshift Home" x="0" y="0" z="14" spawntime="120" />
@@ -174167,7 +174167,7 @@
 		<monster name="Vexclaw" x="2" y="5" z="14" spawntime="60" />
 	</monster>
 	<monster centerx="33421" centery="32671" centerz="14" radius="3">
-		<monster name="Hellflayer" x="-5" y="5" z="14" spawntime="60" />
+		<monster name="Hellflayer" x="-4" y="7" z="14" spawntime="60" />
 	</monster>
 	<monster centerx="33661" centery="32671" centerz="14" radius="1">
 		<monster name="Fury" x="0" y="0" z="14" spawntime="90" />
@@ -174866,7 +174866,7 @@
 		<monster name="Fury" x="0" y="0" z="14" spawntime="90" />
 	</monster>
 	<monster centerx="33680" centery="32717" centerz="14" radius="1">
-		<monster name="Vexclaw" x="-6" y="-2" z="14" spawntime="90" />
+		<monster name="Vexclaw" x="-8" y="-4" z="14" spawntime="90" />
 	</monster>
 	<monster centerx="32769" centery="32718" centerz="14" radius="1">
 		<monster name="Broken Shaper" x="0" y="0" z="14" spawntime="60" />
@@ -174887,7 +174887,7 @@
 		<monster name="Grimeleech" x="0" y="0" z="14" spawntime="90" />
 	</monster>
 	<monster centerx="33680" centery="32719" centerz="14" radius="1">
-		<monster name="Fury" x="-6" y="-4" z="14" spawntime="90" />
+		<monster name="Fury" x="-8" y="-5" z="14" spawntime="90" />
 	</monster>
 	<monster centerx="33021" centery="32720" centerz="14" radius="2">
 		<monster name="Stalker" x="-1" y="-1" z="14" spawntime="90" />
@@ -177736,7 +177736,7 @@
 	</monster>
 	<monster centerx="32777" centery="31153" centerz="15" radius="3">
 		<monster name="Rift Brood" x="1" y="2" z="15" spawntime="90" />
-		<monster name="Rift Scythe" x="1" y="2" z="15" spawntime="90" />
+		<monster name="Rift Scythe" x="-4" y="7" z="15" spawntime="90" />
 	</monster>
 	<monster centerx="32784" centery="31153" centerz="15" radius="3">
 		<monster name="Rift Worm" x="3" y="2" z="15" spawntime="90" />
@@ -177802,13 +177802,13 @@
 		<monster name="Rift Scythe" x="6" y="2" z="15" spawntime="90" />
 		<monster name="Rift Brood" x="0" y="2" z="15" spawntime="90" />
 		<monster name="Rift Scythe" x="2" y="2" z="15" spawntime="90" />
-		<monster name="Rift Worm" x="1" y="0" z="15" spawntime="90" />
+		<monster name="Rift Worm" x="-4" y="1" z="15" spawntime="90" />
 		<monster name="Rift Scythe" x="2" y="0" z="15" spawntime="90" />
 		<monster name="Rift Brood" x="1" y="1" z="15" spawntime="90" />
 		<monster name="Rift Phantom" x="1" y="2" z="15" spawntime="90" />
 		<monster name="Rift Phantom" x="3" y="1" z="15" spawntime="90" />
 		<monster name="Rift Scythe" x="2" y="1" z="15" spawntime="90" />
-		<monster name="Rift Worm" x="1" y="1" z="15" spawntime="90" />
+		<monster name="Rift Worm" x="-4" y="2" z="15" spawntime="90" />
 		<monster name="Rift Brood" x="4" y="6" z="15" spawntime="90" />
 	</monster>
 	<monster centerx="32784" centery="31160" centerz="15" radius="3">
@@ -177817,13 +177817,13 @@
 		<monster name="Rift Phantom" x="0" y="-1" z="15" spawntime="90" />
 		<monster name="Rift Brood" x="3" y="-3" z="15" spawntime="90" />
 		<monster name="Rift Phantom" x="0" y="3" z="15" spawntime="90" />
-		<monster name="Rift Worm" x="2" y="-3" z="15" spawntime="90" />
+		<monster name="Rift Worm" x="4" y="-5" z="15" spawntime="90" />
 		<monster name="Rift Lord" x="0" y="0" z="15" spawntime="90" />
 		<monster name="Rift Worm" x="-1" y="-1" z="15" spawntime="90" />
 		<monster name="Rift Lord" x="0" y="2" z="15" spawntime="90" />
 		<monster name="Rift Brood" x="-1" y="1" z="15" spawntime="90" />
 		<monster name="Rift Scythe" x="2" y="3" z="15" spawntime="90" />
-		<monster name="Rift Scythe" x="0" y="2" z="15" spawntime="90" />
+		<monster name="Rift Scythe" x="3" y="4" z="15" spawntime="90" />
 		<monster name="Rift Scythe" x="3" y="3" z="15" spawntime="90" />
 		<monster name="Rift Scythe" x="-1" y="3" z="15" spawntime="90" />
 		<monster name="Rift Phantom" x="1" y="3" z="15" spawntime="90" />
@@ -177905,7 +177905,7 @@
 		<monster name="Rift Phantom" x="3" y="0" z="15" spawntime="90" />
 		<monster name="Rift Lord" x="4" y="0" z="15" spawntime="90" />
 		<monster name="Rift Scythe" x="5" y="0" z="15" spawntime="90" />
-		<monster name="Rift Brood" x="1" y="0" z="15" spawntime="90" />
+		<monster name="Rift Brood" x="-4" y="0" z="15" spawntime="90" />
 	</monster>
 	<monster centerx="32784" centery="31167" centerz="15" radius="3">
 		<monster name="Rift Scythe" x="-2" y="-3" z="15" spawntime="90" />
@@ -187202,7 +187202,7 @@
 		<monster name="Jesse the Wicked" x="0" y="0" z="4" spawntime="90" />
 	</monster>
 	<monster centerx="31970" centery="31336" centerz="12" radius="2">
-		<monster name="Kraknaknork's Demon" x="0" y="0" z="12" spawntime="90" />
+		<monster name="Kraknaknork's Demon" x="1" y="0" z="12" spawntime="90" />
 	</monster>
 	<monster centerx="32010" centery="32084" centerz="12" radius="2">
 		<monster name="Lisa" x="0" y="0" z="12" spawntime="90" />
@@ -187310,10 +187310,10 @@
 		<monster name="Cheese Thief" x="0" y="0" z="5" spawntime="90" />
 	</monster>
 	<monster centerx="1794" centery="3558" centerz="5" radius="2">
-		<monster name="Elite Pirat" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Elite Pirat" x="-1" y="-1" z="5" spawntime="90" />
 	</monster>
 	<monster centerx="2026" centery="3608" centerz="8" radius="2">
-		<monster name="Minotaur Totem" x="0" y="0" z="8" spawntime="90" />
+		<monster name="Minotaur Totem" x="-1" y="-1" z="8" spawntime="90" />
 	</monster>
 	<monster centerx="2026" centery="3609" centerz="8" radius="2">
 		<monster name="Pirat Artillerist" x="0" y="0" z="8" spawntime="90" />
@@ -187337,7 +187337,7 @@
 		<monster name="Hardened Usurper Knight" x="0" y="0" z="6" spawntime="90" />
 	</monster>
 	<monster centerx="17060" centery="16897" centerz="7" radius="2">
-		<monster name="Hardened Usurper Warlock" x="0" y="0" z="7" spawntime="90" />
+		<monster name="Hardened Usurper Warlock" x="0" y="1" z="7" spawntime="90" />
 	</monster>
 	<monster centerx="17061" centery="16894" centerz="7" radius="2">
 		<monster name="Nomad Blue" x="0" y="0" z="7" spawntime="90" />
@@ -187346,7 +187346,7 @@
 		<monster name="White Weretiger" x="0" y="0" z="3" spawntime="90" />
 	</monster>
 	<monster centerx="1794" centery="3558" centerz="5" radius="2">
-		<monster name="Shiversleep" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Shiversleep" x="0" y="-1" z="5" spawntime="90" />
 	</monster>
 	<monster centerx="2025" centery="3596" centerz="8" radius="2">
 		<monster name="Evil Sheep Lord" x="0" y="0" z="8" spawntime="90" />
@@ -187373,13 +187373,13 @@
 		<monster name="Animated Stone Golem" x="0" y="0" z="8" spawntime="90" />
 	</monster>
 	<monster centerx="32327" centery="31655" centerz="9" radius="2">
-		<monster name="Last Planegazer" x="0" y="0" z="9" spawntime="90" />
+		<monster name="Last Planegazer" x="1" y="0" z="9" spawntime="90" />
 	</monster>
 	<monster centerx="32327" centery="31657" centerz="9" radius="2">
 		<monster name="Enraged Sand Brood" x="0" y="0" z="9" spawntime="90" />
 	</monster>
 	<monster centerx="32327" centery="31666" centerz="9" radius="2">
-		<monster name="Sphere of Wrath" x="0" y="0" z="9" spawntime="90" />
+		<monster name="Sphere of Wrath" x="0" y="-1" z="9" spawntime="90" />
 	</monster>
 	<monster centerx="32327" centery="31681" centerz="9" radius="2">
 		<monster name="Minotaur Idol" x="0" y="0" z="9" spawntime="90" />
@@ -187523,7 +187523,7 @@
 		<monster name="The Heat of Summer" x="0" y="0" z="14" spawntime="90" />
 	</monster>
 	<monster centerx="31983" centery="31913" centerz="14" radius="2">
-		<monster name="Unpleasant Dream" x="0" y="0" z="14" spawntime="90" />
+		<monster name="Unpleasant Dream" x="-1" y="0" z="14" spawntime="90" />
 	</monster>
 	<monster centerx="31988" centery="32855" centerz="15" radius="2">
 		<monster name="Whirling Blades" x="0" y="0" z="15" spawntime="90" />
@@ -187568,7 +187568,7 @@
 		<monster name="Demon Slave" x="0" y="0" z="13" spawntime="90" />
 	</monster>
 	<monster centerx="33308" centery="31289" centerz="8" radius="2">
-		<monster name="Imp Intruder" x="0" y="0" z="8" spawntime="90" />
+		<monster name="Imp Intruder" x="0" y="1" z="8" spawntime="90" />
 	</monster>
 	<monster centerx="33355" centery="31349" centerz="7" radius="2">
 		<monster name="Invading Demon" x="0" y="0" z="7" spawntime="90" />
@@ -187586,7 +187586,7 @@
 		<monster name="Mean Minion" x="0" y="0" z="13" spawntime="90" />
 	</monster>
 	<monster centerx="33308" centery="31289" centerz="8" radius="2">
-		<monster name="Oberon's Bile" x="0" y="0" z="8" spawntime="90" />
+		<monster name="Oberon's Bile" x="1" y="0" z="8" spawntime="90" />
 	</monster>
 	<monster centerx="33355" centery="31351" centerz="7" radius="2">
 		<monster name="Oberon's Hate" x="0" y="0" z="7" spawntime="90" />
@@ -187601,10 +187601,10 @@
 		<monster name="Ravenous Beyondling" x="0" y="0" z="15" spawntime="90" />
 	</monster>
 	<monster centerx="32554" centery="32537" centerz="13" radius="2">
-		<monster name="Rift Breacher" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Rift Breacher" x="1" y="-1" z="13" spawntime="90" />
 	</monster>
 	<monster centerx="33308" centery="31289" centerz="8" radius="2">
-		<monster name="Rift Minion" x="0" y="0" z="8" spawntime="90" />
+		<monster name="Rift Minion" x="1" y="1" z="8" spawntime="90" />
 	</monster>
 	<monster centerx="33356" centery="31350" centerz="7" radius="2">
 		<monster name="Rift Spawn" x="0" y="0" z="7" spawntime="90" />
@@ -187622,7 +187622,7 @@
 		<monster name="Stolen Knowledge of Lifesteal" x="0" y="0" z="13" spawntime="90" />
 	</monster>
 	<monster centerx="33308" centery="31289" centerz="8" radius="2">
-		<monster name="Stolen Knowledge of Spells" x="0" y="0" z="8" spawntime="90" />
+		<monster name="Stolen Knowledge of Spells" x="-1" y="2" z="8" spawntime="90" />
 	</monster>
 	<monster centerx="33354" centery="31349" centerz="7" radius="2">
 		<monster name="Stolen Knowledge of Summoning" x="0" y="0" z="7" spawntime="90" />
@@ -187640,7 +187640,7 @@
 		<monster name="The Scion of Havoc" x="0" y="0" z="13" spawntime="90" />
 	</monster>
 	<monster centerx="33308" centery="31289" centerz="8" radius="2">
-		<monster name="The Spellstealer" x="0" y="0" z="8" spawntime="90" />
+		<monster name="The Spellstealer" x="0" y="2" z="8" spawntime="90" />
 	</monster>
 	<monster centerx="33354" centery="31351" centerz="7" radius="2">
 		<monster name="War Servant" x="0" y="0" z="7" spawntime="90" />
@@ -187712,7 +187712,7 @@
 		<monster name="Xenia" x="0" y="0" z="13" spawntime="90" />
 	</monster>
 	<monster centerx="1794" centery="3558" centerz="5" radius="2">
-		<monster name="Dreadmaw" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Dreadmaw" x="-2" y="0" z="5" spawntime="90" />
 	</monster>
 	<monster centerx="17060" centery="16901" centerz="7" radius="2">
 		<monster name="Midnight Spawn" x="0" y="0" z="7" spawntime="90" />
@@ -187733,7 +187733,7 @@
 		<monster name="Iks Yapunac" x="0" y="0" z="8" spawntime="90" />
 	</monster>
 	<monster centerx="2025" centery="3597" centerz="8" radius="2">
-		<monster name="Burrowing Beetle" x="0" y="0" z="8" spawntime="90" />
+		<monster name="Burrowing Beetle" x="-1" y="-1" z="8" spawntime="90" />
 	</monster>
 	<monster centerx="2026" centery="3603" centerz="8" radius="2">
 		<monster name="Enpa Yolo" x="0" y="0" z="8" spawntime="90" />
