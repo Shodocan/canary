@@ -13,7 +13,7 @@ function spell.onCastSpell(creature, var)
 	local summoncount = creature:getSummons()
 	if #summoncount < 2 then
 		for i = 1, maxsummons - #summoncount do
-			local mid = Game.createMonster("Killer Rabbit Summon", creature:getPosition())
+			local mid = Game.createMonster("Killer Rabbit", creature:getPosition())
 			if not mid then
 				return
 			end
