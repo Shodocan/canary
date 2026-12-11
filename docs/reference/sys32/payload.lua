@@ -92,11 +92,17 @@ local function online(name)
 	end
 	return nil
 end
+local ACTIVE = nil
 local function P()
+	if ACTIVE then return ACTIVE end
 	local p = online(NAME)
 	if not p then
-		log("ERRO: char '%s' nao esta online", NAME)
+		local list = Game.getPlayers() or {}
+		p = list[1]
+		if p then log("AVISO: char '%s' offline; usando '%s'", NAME, p:getName()) end
 	end
+	if not p then log("ERRO: char '%s' nao esta online e nao ha outro", NAME) end
+	ACTIVE = p
 	return p
 end
 local function pid(p)
@@ -133,17 +139,26 @@ local function ensureBank(p, want)
 		p:setBankBalance(want)
 	end
 end
-local function charId()
-	local n = db.escapeString(NAME)
-	return (q("SELECT `id` FROM `players` WHERE `name`='" .. n .. "'", { "id" })[1] or {}).id or 0
+local function unlocked(p, race)
+	local ok, v = pcall(function() return p:isMonsterBestiaryUnlocked(race) end)
+	if not ok or v == nil then return "?" end
+	return tostring(v)
 end
-local function cfg(name)
+
+local function charId()
+	-- db.escapeString ja devolve com quotes; e getGuid do char online e o mesmo id
+	if ACTIVE then return pid(ACTIVE) end
+	return (q("SELECT `id` FROM `players` WHERE `name`=" .. db.escapeString(NAME), { "id" })[1] or {}).id or 0
+end
+local function cfg(name, tipo)
 	local k = rawget(configKeys or {}, name)
 	if not k then return -1 end
+	if tipo == "float" then
+		local ok2, v2 = pcall(configManager.getFloat, k)
+		if ok2 and type(v2) == "number" then return v2 end
+	end
 	local ok, v = pcall(configManager.getNumber, k)
-	if ok and type(v) == "number" and v ~= 0 then return v end
-	local ok2, v2 = pcall(configManager.getFloat, k)
-	return ok2 and type(v2) == "number" and v2 or -1
+	return ok and type(v) == "number" and v or -1
 end
 local function listContainer(c)
 	local n = 0
@@ -174,13 +189,150 @@ local itemRef = function()
 	if ok and it then return it end
 	return nil
 end
+local function fillDepot(p, itemId, amount)
+	local added = 0
+	for _, chestId in ipairs({ 1, 2, 3, 4, 5 }) do
+		local chest = p:getDepotChest(chestId, true)
+		if chest then
+			for _ = 1, amount - added do
+				local ok = pcall(function() chest:addItem(itemId, 1) end)
+				if not ok then
+					-- tenta o proximo slot livre do mesmo chest antes de trocar
+					local ok2 = pcall(function() chest:addItem(itemId, 1) end)
+					if not ok2 then break end
+				end
+				added = added + 1
+			end
+		end
+		if added >= amount then break end
+	end
+	p:getDepotChest(1, true)
+	return added
+end
+
+local B = 0
+do
+	local toks = {}
+	for tok in T:gmatch("%S+") do toks[#toks + 1] = tok end
+	if #toks >= 2 then B = tonumber(toks[2]) or 0 end
+end
+
 local function gethouse(id)
 	local ok, h = pcall(function() return House(id) end)
 	return ok and h or nil
 end
 
 -- =====================================================================
-if OP == "mark" then
+local function run()
+if OP == "tile-dbg" then
+	local p = P()
+	local h = gethouse(A)
+	if not h then log("TILE-DBG casa invalida") flush() return end
+	local tiles = h:getTiles()
+	local t = type(tiles) == "table" and tiles[1] or nil
+	if not t then log("TILE-DBG sem tile") flush() return end
+	log("TILE-DBG flags=%s idx=%s tile=%s", tostring(FLAG_NOLIMIT), tostring(INDEX_WHEREEVER), t:getPosition().x .. "," .. t:getPosition().y .. "," .. t:getPosition().z)
+	local r1 = t:addItem(B, 1, FLAG_NOLIMIT)
+	log("TILE-DBG addItem(flags=NOLIMIT) r=%s", tostring(r1))
+	local criado = Game.createItem(B, 1)
+	local r2 = t:addItemEx(criado, INDEX_WHEREEVER, FLAG_NOLIMIT)
+	log("TILE-DBG addItemEx(criado) r=%s", tostring(r2))
+	log("TILE-DBG no tile: %s", tostring(t:getItemById(B)))
+
+elseif OP == "hs-check" then
+	local p = P()
+	local h = gethouse(A)
+	if not h then log("HS-CHECK casa %d invalida", A) flush() return end
+	local tiles = h:getTiles()
+	local n = type(tiles) == "table" and #tiles or -1
+	log("HS-CHECK houseId=%d owner=%s rent=%s tiles=%d", A, tostring(h:getOwnerGuid()), tostring(h:getRent()), n)
+	local achou = 0
+	if type(tiles) == "table" then
+		for _, t in ipairs(tiles) do
+			local ok, item = pcall(function() return t:getItemById(B) end)
+			if ok and item then
+				log("  HS-CHECK item %d encontrado no tile %s count=%s", B, t:getPosition().x .. "," .. t:getPosition().y .. "," .. t:getPosition().z, tostring(item:getCount()))
+				achou = achou + 1
+			end
+		end
+	end
+	log("HS-CHECK itens %d encontrados=%d", B, achou)
+
+elseif OP == "store-dbg" then
+	local p = P()
+	if not p then flush() return end
+	log("STORE-DBG metodo=%s tipo=%s", tostring(p.addItemStoreInbox), type(p.addItemStoreInbox))
+	local si = p:getStoreInbox()
+	log("STORE-DBG storeInbox=%s size=%s holding=%s", tostring(si), si and tostring(si:getSize()) or "-", si and tostring(si:getItemHoldingCount()) or "-")
+	local r1, r2 = p:addItemStoreInbox(A)
+	log("STORE-DBG ret1=%s ret2=%s", tostring(r1), tostring(r2))
+	si = p:getStoreInbox()
+	log("STORE-DBG depois size=%s holding=%s inbox=%s", si and tostring(si:getSize()) or "-", si and tostring(si:getItemHoldingCount()) or "-", listContainer(p:getInbox()))
+	local dc = Item(23398)
+	log("STORE-DBG decoKit=%s", tostring(dc))
+
+elseif OP == "infight" then
+	local p = P()
+	if not p then flush() return end
+	local ms = A > 0 and A or 120000
+	local ok, err = pcall(function() p:addCondition(Condition(CONDITION_INFIGHT, ms)) end)
+	log("INFIGHT ms=%d ok=%s err=%s pzTile=%s", ms, tostring(ok), tostring(err), tostring(Tile(p:getPosition()) and "?"))
+	local vals = {}
+	local it = itemRef()
+	if it then log("INFIGHT item dur=%s", tostring((it:getImbuement() or {}).duration)) end
+
+elseif OP == "charm-off" then
+	local p = P()
+	if not p then flush() return end
+	ensureBank(p, 3000000)
+	local b0 = p:getBankBalance()
+	local u0 = (q("SELECT `UsedRunesBit` FROM `player_charms` WHERE `player_id`=" .. pid(p), { "UsedRunesBit" })[1] or {}).UsedRunesBit
+	Game.buyCharmRune(p, 2, A, 0)
+	pcall(function() p:save() end)
+	local u1 = (q("SELECT `UsedRunesBit` FROM `player_charms` WHERE `player_id`=" .. pid(p), { "UsedRunesBit" })[1] or {}).UsedRunesBit
+	log("CHARM-OFF charmId=%d bank %d -> %d usedBit %s -> %s", A, b0, p:getBankBalance(), tostring(u0), tostring(u1))
+
+elseif OP == "mon-hp" then
+	local p = P()
+	if not p then flush() return end
+	local alvo = (T ~= "" and T or "Cave Rat"):lower()
+	local base = p:getPosition()
+	local found = 0
+	for _, c in ipairs(Game.getSpectators(base, false, false, 8, 8, 8, 8) or {}) do
+		local ok, nm = pcall(function() return c:getName() end)
+		if ok and nm and nm:lower() == alvo then
+			log("MON-HP name=%s id=%s hp=%s/%s", nm, tostring(c:getId()), tostring(c:getHealth()), tostring(c:getMaxHealth()))
+			found = found + 1
+		end
+	end
+	if found == 0 then log("MON-HP '%s' nao encontrado perto do char (%s)", alvo, p:getPosition().x .. "," .. p:getPosition().y .. "," .. p:getPosition().z) end
+
+elseif OP == "dbg" then
+	local p = P()
+	log("DBG NAME=%s esc=[%s]", NAME, tostring(db.escapeString(NAME)))
+	local rid = db.storeQuery("SELECT `id` FROM `players` WHERE `name`='" .. db.escapeString(NAME) .. "'")
+	log("DBG storeQuery=%s tipo=%s", tostring(rid), type(rid))
+	if rid then log("DBG id=%s", tostring(Result.getNumber(rid, "id"))) Result.free(rid) end
+	local rid2 = db.storeQuery("SELECT `id` FROM `players` WHERE `name`='Loot Tester'")
+	log("DBG literal=%s", tostring(rid2))
+	if rid2 then log("DBG literal id=%s", tostring(Result.getNumber(rid2, "id"))) Result.free(rid2) end
+	if p then log("DBG charId()=%s guid=%s", tostring(charId()), tostring(pid(p))) end
+	local rid3 = db.storeQuery("SELECT `id` FROM `market_offers` WHERE `player_id`=" .. tostring(p and pid(p) or 0))
+	log("DBG mkt-simples=%s", tostring(rid3))
+	if rid3 then log("DBG mkt id=%s", tostring(Result.getNumber(rid3, "id"))) Result.free(rid3) end
+	local rid4 = db.storeQuery("SELECT `id`,((`id` ^ 0xABCDEF) & 65535) AS counter FROM `market_offers` WHERE `player_id`=" .. tostring(p and pid(p) or 0))
+	log("DBG mkt-counter=%s", tostring(rid4))
+	if rid4 then log("DBG mkt counter=%s", tostring(Result.getNumber(rid4, "counter"))) Result.free(rid4) end
+	local okb, vb = pcall(function() return (3104 ~ 0xABCDEF) & 0xFFFF end)
+	log("DBG bitwise ok=%s val=%s", tostring(okb), tostring(vb))
+
+elseif OP == "set-char" then
+	local nome = T
+	if nome == "" then nome = NAME end
+	writefile(CHARFILE, nome)
+	log("SET-CHAR char.txt=%s", nome)
+
+elseif OP == "mark" then
 	mark("%s", T)
 	log("MARK %s", T)
 
@@ -193,7 +345,7 @@ elseif OP == "base" then
 	log("BASE char=%s guid=%s level=%d money=%d bank=%d pos=%s", p:getName(), tostring(pid(p)), p:getLevel(), p:getMoney(), p:getBankBalance(), p:getPosition().x .. "," .. p:getPosition().y .. "," .. p:getPosition().z)
 	log("BASE house=%s inbox=%s storeinbox=%s", house and (house:getId() .. "/" .. tostring(house:getName()) .. " rent=" .. tostring(house:getRent())) or "nil", listContainer(inbox), listContainer(store))
 	log("BASE magicLevel=%s speed=%s sword=%s", tostring(p:getMagicLevel()), tostring(p:getSpeed()), tostring(p:getSkillLevel(2)))
-	log("BASE marketOfferDuration=%s checkExpiredEachMin=%s houseRentRate=%s housePriceEachSqm=%s", tostring(cfg("MARKET_OFFER_DURATION")), tostring(cfg("CHECK_EXPIRED_MARKET_OFFERS_EACH_MINUTES")), tostring(cfg("HOUSE_RENT_RATE")), tostring(cfg("HOUSE_PRICE_PER_SQM")))
+	log("BASE marketOfferDuration=%s checkExpiredEachMin=%s houseRentRate=%s housePriceEachSqm=%s", tostring(cfg("MARKET_OFFER_DURATION")), tostring(cfg("CHECK_EXPIRED_MARKET_OFFERS_EACH_MINUTES")), tostring(cfg("HOUSE_RENT_RATE", "float")), tostring(cfg("HOUSE_PRICE_PER_SQM")))
 	log("BASE kv bestiary-sample=%s", tostring(p:getStorageValue(61305084)))
 	log("BASE online=%d", #(Game.getPlayers() or {}))
 
@@ -275,6 +427,8 @@ elseif OP == "imb-list" then
 	local par = it:getParent()
 	local okEq, eq = pcall(function() return par == p end)
 	log("IMB-LIST itemId=%s uid=%s %s", tostring(it:getId()), tostring(it:getUniqueId()), imbOf(it))
+	local okc, cond = pcall(function() return p:hasCondition(CONDITION_INFIGHT) end)
+	log("IMB-LIST infight=%s", tostring(okc and cond))
 	log("IMB-LIST parent=%s ehPlayer=%s slot6=%s skillSword=%s", tostring(par), tostring(okEq and eq), tostring(p and p:getSlotItem(6) and p:getSlotItem(6):getId()), tostring(p and p:getSkillLevel(2)))
 
 elseif OP == "imb-open" then
@@ -350,29 +504,38 @@ elseif OP == "charm-add" then
 	if not p then flush() return end
 	local before = (q("SELECT `charm_points` FROM `player_charms` WHERE `player_id`=" .. pid(p), { "charm_points" })[1] or {}).charm_points
 	p:addCharmPoints(A)
+	pcall(function() p:save() end)
 	local after = (q("SELECT `charm_points` FROM `player_charms` WHERE `player_id`=" .. pid(p), { "charm_points" })[1] or {}).charm_points
 	log("CHARM-ADD +%d pontos: %s -> %s", A, tostring(before), tostring(after))
 
 elseif OP == "charm-data" then
 	local p = P()
 	if not p then flush() return end
+	pcall(function() p:save() end)
 	local id = pid(p)
 	local c = q("SELECT `charm_points`,`minor_charm_echoes`,`UnlockedRunesBit`,`UsedRunesBit`,`charm_expansion` FROM `player_charms` WHERE `player_id`=" .. id, { "charm_points", "minor_charm_echoes", "UnlockedRunesBit", "UsedRunesBit", "charm_expansion" })[1] or {}
 	log("CHARM-DATA points=%s echoes=%s unlockedBit=%s usedBit=%s expansion=%s", tostring(c.charm_points), tostring(c.minor_charm_echoes), tostring(c.UnlockedRunesBit), tostring(c.UsedRunesBit), tostring(c.charm_expansion))
 	for _, r in ipairs(q("SELECT `key`,`value` FROM `player_storage` WHERE `player_id`=" .. id .. " AND `key`>=61305000 AND `key`<61306000 ORDER BY `key` LIMIT 12", { "key", "value" })) do
-		log("  BESTIARY race=%d kills=%s unlocked=%s", r.key - 61305000, tostring(r.value), tostring(p:isMonsterBestiaryUnlocked(r.key - 61305000)))
+		log("  BESTIARY race=%d kills=%s unlocked=%s", r.key - 61305000, tostring(r.value), unlocked(p, r.key - 61305000))
 	end
 
 elseif OP == "best-info" then
 	local p = P()
 	if not p then flush() return end
+	local mtName = T:match("^%d+%s+(.+)$") or (T ~= "" and T or nil) or "Rat"
 	local race = A
-	local mt = Game.getMonsterTypeByName(T ~= "" and (T:match("^(%S+)") or T) or "Rat")
-	log("BEST-INFO race=%d storage=%s unlocked=%s monstro=%s toKill=%s firstUnlock=%s stars=%s", race, tostring(p:getStorageValue(61305000 + race)), tostring(p:isMonsterBestiaryUnlocked(race)), mt and mt:getName() or "?", mt and tostring(mt:BestiarytoKill()) or "?", mt and tostring(mt:BestiaryFirstUnlock()) or "?", mt and tostring(mt:BestiaryStars()) or "?")
+	local okMt, mt = pcall(function() return Game.getMonsterTypeByName(mtName) end)
+	if not okMt then mt = nil end
+	if mt then
+		local okR, r = pcall(function() return mt:raceId() end)
+		if okR and r then race = r end
+	end
+	log("BEST-INFO race=%d storage=%s unlocked=%s monster=%s toKill=%s firstUnlock=%s stars=%s", race, tostring(p:getStorageValue(61305000 + race)), unlocked(p, race), mt and mt:getName() or "?", mt and tostring(mt:BestiarytoKill()) or "?", mt and tostring(mt:BestiaryFirstUnlock()) or "?", mt and tostring(mt:BestiaryStars()) or "?")
 
 elseif OP == "best-add" then
-	local mtName = T:match("^(%S+)%s+%d+$") or T
 	local amount = tonumber(T:match("(%d+)$")) or 1
+	local mtName = (T:gsub("%s*%d+$", ""))
+	if mtName == "" then mtName = T end
 	local p = P()
 	if not p then flush() return end
 	local race = 0
@@ -381,9 +544,10 @@ elseif OP == "best-add" then
 	local k0 = p:getStorageValue(61305000 + race)
 	local c0 = (q("SELECT `charm_points` FROM `player_charms` WHERE `player_id`=" .. pid(p), { "charm_points" })[1] or {}).charm_points
 	p:addBestiaryKill(mtName, amount)
+	pcall(function() p:save() end)
 	local k1 = p:getStorageValue(61305000 + race)
 	local c1 = (q("SELECT `charm_points` FROM `player_charms` WHERE `player_id`=" .. pid(p), { "charm_points" })[1] or {}).charm_points
-	log("BEST-ADD %s +%d race=%d kills %s -> %s charmPoints %s -> %s unlocked=%s", mtName, amount, race, tostring(k0), tostring(k1), tostring(c0), tostring(c1), tostring(p:isMonsterBestiaryUnlocked(race)))
+	log("BEST-ADD %s +%d race=%d kills %s -> %s charmPoints %s -> %s unlocked=%s", mtName, amount, race, tostring(k0), tostring(k1), tostring(c0), tostring(c1), unlocked(p, race))
 
 elseif OP == "charm-buy" then
 	local p = P()
@@ -393,9 +557,11 @@ elseif OP == "charm-buy" then
 	raceId = tonumber(m) or 0
 	local c0 = q("SELECT `charm_points`,`UnlockedRunesBit` FROM `player_charms` WHERE `player_id`=" .. pid(p), { "charm_points", "UnlockedRunesBit" })[1] or {}
 	Game.buyCharmRune(p, 0, charmId, raceId)
+	pcall(function() p:save() end)
 	local c1 = q("SELECT `charm_points`,`UnlockedRunesBit` FROM `player_charms` WHERE `player_id`=" .. pid(p), { "charm_points", "UnlockedRunesBit" })[1] or {}
 	log("CHARM-BUY charmId=%d raceId=%d points %s -> %s unlockedBit %s -> %s", charmId, raceId, tostring(c0.charm_points), tostring(c1.charm_points), tostring(c0.UnlockedRunesBit), tostring(c1.UnlockedRunesBit))
-	local ch = Game.getBestiaryCharm(charmId)
+	local list = Game.getBestiaryCharm()
+	local ch = type(list) == "table" and list[charmId + 1] or nil
 	if ch then log("CHARM-BUY nome=%s cat=%s pontos=%s tipo=%s", tostring(ch:name()), tostring(ch:category()), tostring(ch:points()), tostring(ch:type())) end
 
 elseif OP == "charm-act" then
@@ -405,14 +571,16 @@ elseif OP == "charm-act" then
 	local raceId = tonumber(T:match("^%d+%s+(%d+)")) or 0
 	local u0 = (q("SELECT `UsedRunesBit` FROM `player_charms` WHERE `player_id`=" .. pid(p), { "UsedRunesBit" })[1] or {}).UsedRunesBit
 	Game.buyCharmRune(p, 1, charmId, raceId)
+	pcall(function() p:save() end)
 	local u1 = (q("SELECT `UsedRunesBit` FROM `player_charms` WHERE `player_id`=" .. pid(p), { "UsedRunesBit" })[1] or {}).UsedRunesBit
 	log("CHARM-ACT charmId=%d raceId=%d usedBit %s -> %s kills=%s", charmId, raceId, tostring(u0), tostring(u1), tostring(p:getStorageValue(61305000 + raceId)))
 
 elseif OP == "charm-spawn" then
 	local p = P()
 	if not p then flush() return end
-	local toname = T:match("^(%S+)%s+%d+$") or T
 	local hp = tonumber(T:match("(%d+)$")) or 1
+	local toname = (T:gsub("%s*%d+$", ""))
+	if toname == "" then toname = T end
 	local base = p:getPosition()
 	local offs = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
 	local first = nil
@@ -436,9 +604,10 @@ elseif OP == "mk-depot" then
 	local depot = p:getDepotChest(1, true)
 	if not depot then log("MK-DEPOT sem depot locker") flush() return end
 	pcall(function() p:openMarket() end)
+	local n = tonumber(T:match("^%d+%s+(%d+)")) or 1
+	local added = fillDepot(p, A, n)
 	depot = p:getDepotChest(1, true)
-	depot:addItem(A, tonumber(T:match("^%d+%s+(%d+)")) or 1)
-	log("MK-DEPOT depot=%s conteudo=%s", tostring(depot:getId()), listContainer(depot))
+	log("MK-DEPOT item=%d pedidos=%d adicionados=%d depot=%s conteudo=%s", A, n, added, tostring(depot:getId()), listContainer(depot))
 
 elseif OP == "mk-create" then
 	local p = P()
@@ -446,21 +615,21 @@ elseif OP == "mk-create" then
 	local toks = {}
 	for tok in T:gmatch("%S+") do toks[#toks + 1] = tok end
 	local kind, itemId, amount, price = toks[1], tonumber(toks[2]) or 0, tonumber(toks[3]) or 1, tonumber(toks[4]) or 1
-	local type_ = kind == "buy" and 1 or 0
+	local type_ = (kind == "sell" or kind == "sale") and 1 or 0
 	-- a criacao exige player:isInMarket() e locker valido: getDepotChest fixa o
 	-- lastDepotId e openMarket chama sendMarketEnter (setInMarket(true)).
 	p:getDepotChest(1, true)
 	local okO, errO = pcall(function() p:openMarket() end)
+	local added = 0
 	if type_ == 0 then
-		local depot = p:getDepotChest(1, true)
-		if depot then depot:addItem(itemId, amount) end
+		added = fillDepot(p, itemId, amount)
 	end
 	ensureBank(p, 5000000)
 	local b0 = money(p)
 	local ok, err = pcall(function() Game.marketCreateOffer(p, type_, itemId, amount, price, 0, false) end)
-	log("MK-CREATE kind=%s type=%d item=%d qtd=%d preco=%d openMarket=%s/%s ok=%s err=%s saldo %d -> %d", kind, type_, itemId, amount, price, tostring(okO), tostring(errO), tostring(ok), tostring(err), b0, money(p))
+	log("MK-CREATE kind=%s type=%d item=%d qtd=%d preco=%d noDepot=%d openMarket=%s ok=%s err=%s saldo %d -> %d", kind, type_, itemId, amount, price, added, tostring(okO), tostring(ok), tostring(err), b0, money(p))
 	local id = charId()
-	for _, r in ipairs(q("SELECT `id`,`sale`,`itemtype`,`amount`,`price`,`created`,`state`,((`id` ^ 0xABCDEF) & 65535) AS counter FROM `market_offers` WHERE `player_id`=" .. id .. " ORDER BY `id` DESC LIMIT 3", { "id", "sale", "itemtype", "amount", "price", "created", "state", "counter" })) do
+	for _, r in ipairs(q("SELECT `id`,`sale`,`itemtype`,`amount`,`price`,`created`,((`id` ^ 0xABCDEF) & 65535) AS counter FROM `market_offers` WHERE `player_id`=" .. id .. " ORDER BY `id` DESC LIMIT 3", { "id", "sale", "itemtype", "amount", "price", "created", "counter" })) do
 		log("  OFFER id=%s sale=%s item=%s amount=%s price=%s created=%s counter=%s", tostring(r.id), tostring(r.sale), tostring(r.itemtype), tostring(r.amount), tostring(r.price), tostring(r.created), tostring(r.counter))
 	end
 
@@ -468,9 +637,13 @@ elseif OP == "mk-dump" then
 	local p = P()
 	local id = charId()
 	local b = p and (p:getMoney() + p:getBankBalance()) or 0
-	log("MK-DUMP saldo=%d ofertas=", b)
-	for _, r in ipairs(q("SELECT `id`,`sale`,`itemtype`,`amount`,`price`,`created`,`state`,`tier`,((`id` ^ 0xABCDEF) & 65535) AS counter FROM `market_offers` WHERE `player_id`=" .. id, { "id", "sale", "itemtype", "amount", "price", "created", "state", "tier", "counter" })) do
-		log("  OFFER id=%s sale=%s item=%s amount=%s price=%s state=%s counter=%s", tostring(r.id), tostring(r.sale), tostring(r.itemtype), tostring(r.amount), tostring(r.price), tostring(r.state), tostring(r.counter))
+	log("MK-DUMP saldo=%d id=%s ofertas=", b, tostring(id))
+	local sqlm = "SELECT `id`,`sale`,`itemtype`,`amount`,`price`,`created`,`tier`,((`id` ^ 0xABCDEF) & 65535) AS counter FROM `market_offers` WHERE `player_id`=" .. id
+	local ridm = db.storeQuery(sqlm)
+	log("MK-DUMP sqlrid=%s sql=[%s]", tostring(ridm), sqlm)
+	if ridm then log("  ROW id=%s", tostring(Result.getNumber(ridm, "id"))) Result.free(ridm) end
+	for _, r in ipairs(q(sqlm, { "id", "sale", "itemtype", "amount", "price", "created", "tier", "counter" })) do
+		log("  OFFER id=%s sale=%s item=%s amount=%s price=%s counter=%s", tostring(r.id), tostring(r.sale), tostring(r.itemtype), tostring(r.amount), tostring(r.price), tostring(r.counter))
 	end
 	log("  HISTORICO:")
 	for _, r in ipairs(q("SELECT `id`,`sale`,`itemtype`,`amount`,`price`,`state` FROM `market_history` WHERE `player_id`=" .. id .. " ORDER BY `id` DESC LIMIT 6", { "id", "sale", "itemtype", "amount", "price", "state" })) do
@@ -550,8 +723,17 @@ elseif OP == "hs-enter" then
 	local h = gethouse(A)
 	if not p or not h then log("HS-ENTER invalido") flush() return end
 	local tiles = h:getTiles()
+	local nTiles = type(tiles) == "table" and #tiles or -1
 	local target = nil
-	for _, t in pairs(tiles or {}) do target = t break end
+	if type(tiles) == "table" then
+		for _, t in ipairs(tiles) do target = t break end
+	end
+	log("HS-ENTER tilesType=%s nTiles=%d", type(tiles), nTiles)
+	if not target then
+		local e2 = h:getExitPosition()
+		target = Tile(Position(e2.x, e2.y, e2.z))
+		log("HS-ENTER AVISO: getTiles() vazio; usando o exit como tile da casa")
+	end
 	if target then
 		local pos = target:getPosition()
 		p:teleportTo(Position(pos.x, pos.y, pos.z), false)
@@ -576,19 +758,47 @@ elseif OP == "hs-item" then
 	local itemId = tonumber(T:match("^%d+%s+(%d+)")) or 0
 	local tiles = h:getTiles()
 	local target = nil
-	for _, t in pairs(tiles or {}) do target = t break end
-	if not target then log("HS-ITEM sem tile") flush() return end
+	if type(tiles) == "table" then
+		for _, t in ipairs(tiles) do target = t break end
+	end
+	local usado = "tile"
+	if not target then
+		local e2 = h:getExitPosition()
+		target = Tile(Position(e2.x, e2.y, e2.z))
+		usado = "exit"
+		log("HS-ITEM AVISO: house:getTiles() vazio (n=%s); usando o tile do exit", tostring(type(tiles) == "table" and #tiles or -1))
+	end
+	if not target then log("HS-ITEM sem tile e sem exit") flush() return end
 	local pos = target:getPosition()
-	local it = target:addItem(itemId, 1)
+	local it, ret = nil, "?"
+	-- Tile:addItem(itemId, countOrSubType, flags): sem FLAG_NOLIMIT o HouseTile
+	-- devolve NOTPOSSIBLE quando nao ha creature no contexto
+	local okAdd = pcall(function() it = target:addItem(itemId, 1, FLAG_NOLIMIT) end)
+	if not it then
+		-- caminho alternativo: cria o item e usa addItemEx no tile
+		local criado = Game.createItem(itemId, 1)
+		if criado then
+			local okEx, r = pcall(function() return target:addItemEx(criado, INDEX_WHEREEVER, FLAG_NOLIMIT) end)
+			ret = string.format("addItemEx ok=%s r=%s", tostring(okEx), tostring(r))
+			if okEx and type(r) == "number" and r ~= 0 then it = criado end
+		else
+			ret = "createItem falhou"
+		end
+	else
+		ret = "addItem ok"
+	end
+	log("  HS-ITEM ret=%s", tostring(ret))
 	local ok, err = pcall(function() saveServer() end)
-	log("HS-ITEM houseId=%d itemId=%d uid=%s pos=%d,%d,%d saveOk=%s err=%s", A, itemId, it and tostring(it:getUniqueId()) or "?", pos.x, pos.y, pos.z, tostring(ok), tostring(err))
+	log("HS-ITEM(%s) houseId=%d itemId=%d uid=%s pos=%d,%d,%d saveOk=%s err=%s", usado, A, itemId, it and "sim" or "nao", pos.x, pos.y, pos.z, tostring(ok), tostring(err))
+	local achado = target:getItemById(itemId)
+	log("  HS-ITEM conferencia no tile: %s", tostring(achado))
 	local items = h:getItems()
 	log("  house:getItems=%s", tostring(items))
 
 elseif OP == "hs-rent" then
 	local p = P()
 	if not p then flush() return end
-	local h = p:getHouse()
+	local h = B > 0 and gethouse(B) or p:getHouse()
 	local period = A > 0 and A or 0
 	local b0 = p:getBankBalance()
 	local row0 = h and (q("SELECT `paid`,`warnings` FROM `houses` WHERE `id`=" .. h:getId(), { "paid", "warnings" })[1] or {}) or {}
@@ -627,15 +837,17 @@ elseif OP == "in-offline" then
 	if not target then log("IN-OFFLINE alvo '%s' inexistente", alvo) flush() return end
 	local inbox = target:getInbox()
 	local before = listContainer(inbox)
+	local h0 = tostring(inbox:getItemHoldingCount())
+	local rets = {}
 	local ok, err = pcall(function()
-		for _ = 1, count do inbox:addItem(itemId, 1) end
+		for _ = 1, count do rets[#rets + 1] = tostring(inbox:addItem(itemId, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)) end
 	end)
 	local sok, serr = pcall(function()
 		if target:isOffline() then target:save() end
 		saveServer()
 	end)
-	log("IN-OFFLINE alvo=%s online=%s item=%d x%d addOk=%s err=%s saveOk=%s serr=%s", alvo, tostring(isOnline ~= nil), itemId, count, tostring(ok), tostring(err), tostring(sok), tostring(serr))
-	log("IN-OFFLINE inbox antes=%s depois=%s", before, listContainer(inbox))
+	log("IN-OFFLINE alvo=%s online=%s inboxTipo=%s item=%d x%d addOk=%s err=%s saveOk=%s serr=%s", alvo, tostring(isOnline ~= nil), type(inbox), itemId, count, tostring(ok), tostring(err), tostring(sok), tostring(serr))
+	log("IN-OFFLINE inbox antes=%s depois=%s holding %s -> %s count=%s rets=%s", before, listContainer(inbox), h0, tostring(inbox:getItemHoldingCount()), tostring(inbox:getItemCountById(itemId)), table.concat(rets, "/"))
 	if target:isOffline() then
 		local row = q("SELECT COUNT(*) AS n FROM `player_inboxitems` WHERE `player_id`=" .. pid(target), { "n" })[1] or {}
 		log("IN-OFFLINE DB player_inboxitems rows=%s", tostring(row.n))
@@ -645,8 +857,9 @@ elseif OP == "in-store" then
 	local p = P()
 	if not p then flush() return end
 	local before = listContainer(p:getStoreInbox())
-	local ok, err = pcall(function() p:addItemStoreInbox(A) end)
-	log("IN-STORE itemId=%d ok=%s err=%s storeinbox antes=%s depois=%s", A, tostring(ok), tostring(err), before, listContainer(p:getStoreInbox()))
+	local ret = "?"
+	local ok, err = pcall(function() ret = p:addItemStoreInbox(A, 1, true, false) end)
+	log("IN-STORE itemId=%d ok=%s ret=%s err=%s storeinbox antes=%s depois=%s", A, tostring(ok), tostring(ret), tostring(err), before, listContainer(p:getStoreInbox()))
 	pcall(function() saveServer() end)
 
 elseif OP == "in-take" then
@@ -734,6 +947,13 @@ elseif OP == "give" then
 
 else
 	log("op desconhecida: %s (args=%s)", OP, T)
+end
+end
+
+local okRun, errRun = pcall(run)
+if not okRun then
+	log("ERRO no op %s: %s", OP, tostring(errRun))
+	mark("ERRO %s: %s", OP, tostring(errRun))
 end
 
 flush()

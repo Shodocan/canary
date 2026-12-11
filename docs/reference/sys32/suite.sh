@@ -60,13 +60,13 @@ market)
   say "MARKET: cria venda, lista, cancela, cria compra, expira e recupera"
   op mark MARKET-SUITE
   op mk-clear
-  op mk-create sale 2160 10 100
+  op mk-create sale 2920 10 100
   op mk-dump
   OID=$(ssh tibia-server-lan "sudo -n docker exec otbr-db-1 mariadb -ucanary -pcanary canary -N -e \"select max(id) from market_offers where player_id=(select id from players where name='Sys Tester');\"" 2>/dev/null | tail -1 | tr -d ' ')
   echo "offerId=$OID" | tee -a "$LOG"
   op mk-cancel "$OID"
   op mk-dump
-  op mk-create buy 2160 5 50
+  op mk-create buy 2920 5 50
   op mk-dump
   OID2=$(ssh tibia-server-lan "sudo -n docker exec otbr-db-1 mariadb -ucanary -pcanary canary -N -e \"select max(id) from market_offers where player_id=(select id from players where name='Sys Tester');\"" 2>/dev/null | tail -1 | tr -d ' ')
   op mk-expire "$OID2"
@@ -84,7 +84,7 @@ house)
   echo "houseId=$HID" | tee -a "$LOG"
   op hs-owner "$HID"
   op hs-enter "$HID"
-  op hs-item "$HID" 2160
+  op hs-item "$HID" 7876
   op hs-exit "$HID"
   op hs-rent 0
   op save
@@ -93,11 +93,11 @@ inbox)
   say "INBOX/STORE: entrega, dump, retirada"
   op mark INBOX-SUITE
   op in-dump "Sys Tester"
-  op in-store 2160
+  op in-store 7876
   op in-dump "Sys Tester"
-  op in-take 2160
+  op in-take 7876
   op in-dump "Sys Tester"
-  op in-offline "Rook Sample" 2160 3
+  op in-offline "Rook Sample" 7876 3
   op in-dump "Rook Sample"
   ;;
 esac
