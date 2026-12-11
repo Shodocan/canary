@@ -937,6 +937,16 @@ local function runTest(actor, from, to)
 end
 
 ----------------------------------------------------------------------------
+-- scanat: declarado AQUI (antes do runner) porque o despacho por arquivo e um
+-- local anterior ao corpo da funcao; um `local function` depois nao seria visto.
+----------------------------------------------------------------------------
+local scanatSeq = 0
+local SCANAT_STEP = 11000
+local SCANAT_SETTLE = 3500
+local SCANAT_REPORT = CHECK_DIR .. "scanat-report.txt"
+local cmdScanAt
+
+----------------------------------------------------------------------------
 -- runner por arquivo
 ----------------------------------------------------------------------------
 
@@ -1031,12 +1041,7 @@ cmdTick:register()
 -- Cada linha do lote e agendada com passo SCANAT_STEP para nao se atropelarem;
 -- resultado vai para /data/huntcheck/scanat-report.txt (truncado no 1o do lote).
 ----------------------------------------------------------------------------
-local scanatSeq = 0
-local SCANAT_STEP = 11000
-local SCANAT_SETTLE = 3500
-local SCANAT_REPORT = CHECK_DIR .. "scanat-report.txt"
-
-local function cmdScanAt(x, y, z, r, token)
+cmdScanAt = function(x, y, z, r, token)
 	x, y, z = tonumber(x), tonumber(y), tonumber(z)
 	if not x or not y or not z then return "scanat: use X,Y,Z [raio] [@Char]" end
 	local actor, err = actorFromToken(token)
