@@ -1,0 +1,88 @@
+# Prova do fix de aluguel de casa (task-54) — house-rent-r1
+
+Coletado em 2026-12-11 (UTC) da VM `tibia-server`, container `otbr-server-1`,
+casa 2628/2630/2631 (as únicas com dono; config `houseRentPeriod = "monthly"`,
+`houseRentRate = 1.0`).
+
+## Binário
+
+```
+original (antes do fix):  sha256 ccf8cb5e5ca5edef05cc1e62cccf0d5191613713fd036ed64b55bea228417ab6
+  backup no container:    /canary/canary.bak-pre-houserent-20261211T121855Z
+  cópia no host da VM:    ~/tibia-server/canary-houserent-427f3f13 (é o novo)
+novo (com o fix):         sha256 427f3f1307ddf20fba5c592c5666e38c649c30468058ea344b6ea95c34e25017
+  /usr/bin/canary (container) e ~/tibia-server/runtime/bin/canary (bind do host)
+```
+
+`ldd`/`--help` do novo conferidos antes do deploy (mesmas libs; `--help` mostra
+`Compiled with G++ 13.3.0, on Dec 11 2026 12:19:00`). Strings do marcador
+presentes: `[Houses] aluguel conferido no boot em {} ms` e
+`[Houses] aluguel vencido cobrado em {} ms`.
+
+## Estado original (antes de tudo)
+
+```
+houses|2628|5138|1799582284|0|2     (Castle of the Winds, Loot Tester, rent 500000)
+houses|2630|5001|1799582284|0|2     (Underwood 9, Hunt Tester, rent 50000)
+houses|2631|5001|1799582284|0|2     (Treetop 13, Hunt Tester, rent 100000)
+player|5001|Hunt Tester|1995000
+player|5138|Loot Tester|4999980
+```
+
+`paid` sempre ~agora+30d, banco intacto — o sintoma original.
+
+## Cenário setado com o container PARADO (12:28:40Z, depois do `Server saved`)
+
+O set com o servidor rodando não vale, porque o `onShutdown`/autosave grava a
+memória por cima; o set foi feito entre o `docker stop` e o `docker start`.
+
+```
+2628 Loot Tester(5138) paid=agora-1h warnings=0 rent=500000 balance=60000   -> sem dinheiro
+2630 Hunt Tester(5001) paid=agora-1h warnings=0 rent=50000  balance=1995000 -> com dinheiro
+2631 owner movido p/ 5138, paid=agora-1h warnings=7 rent=100000 balance=60000 -> sem dinheiro no 7o aviso
+```
+
+## Boot (12:28:49Z) — o marcador
+
+```
+[2026-12-11 12:28:49.550] [info] [Houses] aluguel conferido no boot em 75 ms
+```
+
+(No boot anterior, 12:26:11Z, `11 ms`; no seguinte, 12:29:40Z, `15 ms` — 993 casas
+no mapa, 3 com dono.)
+
+## Resultado lido do DB depois do shutdown salvar a memória
+
+```
+id	owner	paid	delta_s	warnings	state	rent
+2628	5138	1796988524	+3646	1	2	500000
+2630	5001	1799584129	-2591959	0	2	50000
+2631	0	0	1796992170	0	2	100000
+id	name	balance
+5001	Hunt Tester	1945000
+5138	Loot Tester	60000
+cartas_3506_no_inbox_5138
+1
+```
+
+Traduzindo:
+
+| casa | cenário | resultado medido |
+| --- | --- | --- |
+| 2630 | paga (saldo 1.995.000 ≥ 50.000) | **debitou 50.000** (1995000 → 1945000), `paid` foi de 2026-12-11 11:28:44Z para **2027-01-10 12:28:49Z** (= cobrança + 30 dias), dono mantido, `state=2` |
+| 2628 | sem dinheiro (60.000 < 500.000), warnings 0 | **carta enviada ao inbox** (`itemtype=3506`, 1 item), `warnings` 0 → **1**, `paid` continua vencido, casa **mantida** com dono |
+| 2631 | sem dinheiro e já com 7 avisos | **casa perdida**: `owner=0`, `paid=0` (itens vão para o depot do dono, comportamento do `tryTransferOwnership`) |
+
+`2630`: `1799584129 - 1796992129 = 2592000 s = 30 dias exatos` a partir do boot.
+
+Observação: `state` da casa perdida ficou gravado como `2` (Rented) com
+`owner=0` — o `setOwner(0)` grava `state=0` no UPDATE mas `m_state` em memória
+segue `Rented`, e o `SaveHouseInfoGuard` persiste a memória. É pré-existente no
+upstream, não foi mexido.
+
+## Ciclo horário
+
+Time estendido `[Houses] aluguel vencido cobrado em ... ms` é emitido pelo
+`cycleEvent` de 1 h. Com a casa 2628 vencida em memória (sem dinheiro no boot) e
+o saldo do Loot Tester elevado para 1.000.000 no DB, o primeiro ciclo após o boot
+deve debitar 500.000 e avançar o `paid`. Ver `ciclo.txt`.

@@ -337,7 +337,10 @@ bool IOMapSerialize::saveTile(PropWriteStream &stream, const std::shared_ptr<Til
 bool IOMapSerialize::loadHouseInfo() {
 	Database &db = Database::getInstance();
 
-	DBResult_ptr result = db.storeQuery("SELECT `id`, `owner`, `new_owner`, `bidder`, `bidder_name`, `highest_bid`, `internal_bid`, `bid_end_date`, `state`, `transfer_status` FROM `houses`");
+	// `paid` e `warnings` sao gravados por SaveHouseInfoGuard, mas eram ignorados aqui: o load
+	// recriava o vencimento com setOwner() (agora + periodo) e zerava os avisos. Sem ler `paid`,
+	// toda casa alugada ganhava um periodo novo a cada boot e o aluguel nunca vencia.
+	DBResult_ptr result = db.storeQuery("SELECT `id`, `owner`, `new_owner`, `bidder`, `bidder_name`, `highest_bid`, `internal_bid`, `bid_end_date`, `state`, `transfer_status`, `paid`, `warnings` FROM `houses`");
 	if (!result) {
 		return false;
 	}
@@ -358,6 +361,8 @@ bool IOMapSerialize::loadHouseInfo() {
 		uint32_t bidEndDate = result->getNumber<uint32_t>("bid_end_date");
 		auto state = static_cast<CyclopediaHouseState>(result->getNumber<uint16_t>("state"));
 		auto transferStatus = result->getNumber<bool>("transfer_status");
+		auto paid = result->getNumber<uint32_t>("paid");
+		auto warnings = result->getNumber<uint32_t>("warnings");
 		const auto timeNow = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
 
 		// Transfer house owner
@@ -404,6 +409,10 @@ bool IOMapSerialize::loadHouseInfo() {
 			bidEndDate = 0;
 		} else {
 			house->setOwner(owner, false);
+			// setOwner() deriva paidUntil de agora; o que vale na retomada e o
+			// vencimento persistido, senao o aluguel nunca vence apos um restart.
+			house->setPaidUntil(paid);
+			house->setPayRentWarnings(warnings);
 			house->setState(state);
 		}
 		house->setBidder(bidder);
