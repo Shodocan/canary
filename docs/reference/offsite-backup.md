@@ -144,6 +144,7 @@ DAILY_KEEP=14 WEEKLY_WEEKS=8 /games/tibia-backups/pull-offsite.sh
 /games/tibia-backups/pull-offsite.sh --list       # inventário local (sem ssh)
 /games/tibia-backups/pull-offsite.sh --check      # sha256 de TUDO que está aqui (sem ssh)
 /games/tibia-backups/pull-offsite.sh --drill      # restore drill do mais novo
+/games/tibia-backups/pull-offsite.sh --drill --keep  # idem, mantendo o /tmp extraido
 /games/tibia-backups/pull-offsite.sh --drill archives/custom-<UTC>.tar.gz
 
 systemctl --user list-timers tibia-offsite-backup.timer
@@ -161,6 +162,7 @@ tail -f /games/tibia-backups/logs/pull.log
 cd /games/tibia-backups
 ./pull-offsite.sh --check                 # 7 snapshots + binário: sha256 OK
 ./pull-offsite.sh --drill                 # resto do §5, num diretório em /tmp
+                                          # (apagado no fim; --keep preserva)
 # manual, se preferir:
 mkdir -p /tmp/restore && tar -xzf "$(readlink -f latest)" -C /tmp/restore
 ( cd /tmp/restore && md5sum -c --quiet _meta/manifest.md5 && \
