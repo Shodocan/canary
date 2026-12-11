@@ -187076,4 +187076,39 @@
 		<monster name="Mahrdis" x="1" y="4" z="15" spawntime="90" />
 		<monster name="Flamethrower" x="4" y="4" z="15" spawntime="90" />
 	</monster>
+	<monster centerx="33070" centery="32916" centerz="7" radius="3">
+		<monster name="Werecrocodile" x="0" y="2" z="7" spawntime="90" />
+		<monster name="Werepanther" x="-2" y="1" z="7" spawntime="90" />
+		<monster name="Weretiger" x="2" y="1" z="7" spawntime="90" />
+		<monster name="Cunning Werepanther" x="-1" y="2" z="7" spawntime="90" />
+		<monster name="Feral Werecrocodile" x="1" y="2" z="7" spawntime="90" />
+		<monster name="Werecrocodile" x="-2" y="2" z="7" spawntime="90" />
+		<monster name="Werepanther" x="2" y="2" z="7" spawntime="90" />
+		<monster name="Weretiger" x="0" y="3" z="7" spawntime="90" />
+		<monster name="Cunning Werepanther" x="-3" y="1" z="7" spawntime="90" />
+		<monster name="Feral Werecrocodile" x="3" y="1" z="7" spawntime="90" />
+	</monster>
+	<monster centerx="32874" centery="32374" centerz="8" radius="3">
+		<monster name="Bulltaur Brute" x="0" y="-2" z="8" spawntime="90" />
+		<monster name="Bulltaur Alchemist" x="-2" y="0" z="8" spawntime="90" />
+		<monster name="Bulltaur Forgepriest" x="2" y="0" z="8" spawntime="90" />
+		<monster name="Bulltaur Brute" x="0" y="2" z="8" spawntime="90" />
+		<monster name="Bulltaur Alchemist" x="-1" y="-2" z="8" spawntime="90" />
+		<monster name="Bulltaur Forgepriest" x="1" y="2" z="8" spawntime="90" />
+		<monster name="Bulltaur Brute" x="-2" y="-1" z="8" spawntime="90" />
+		<monster name="Bulltaur Alchemist" x="2" y="-1" z="8" spawntime="90" />
+		<monster name="Bulltaur Forgepriest" x="-2" y="1" z="8" spawntime="90" />
+	</monster>
+	<monster centerx="33826" centery="31983" centerz="6" radius="3">
+		<monster name="Rootthing Amber Shaper" x="-2" y="0" z="6" spawntime="90" />
+		<monster name="Rootthing Bug Tracker" x="0" y="2" z="6" spawntime="90" />
+		<monster name="Rootthing Nutshell" x="-1" y="-2" z="6" spawntime="90" />
+		<monster name="Quara Looter" x="1" y="-2" z="6" spawntime="90" />
+		<monster name="Quara Plunderer" x="-2" y="-1" z="6" spawntime="90" />
+		<monster name="Rootthing Amber Shaper" x="2" y="1" z="6" spawntime="90" />
+		<monster name="Rootthing Bug Tracker" x="-1" y="2" z="6" spawntime="90" />
+		<monster name="Rootthing Nutshell" x="1" y="2" z="6" spawntime="90" />
+		<monster name="Quara Looter" x="-2" y="2" z="6" spawntime="90" />
+		<monster name="Quara Plunderer" x="2" y="-2" z="6" spawntime="90" />
+	</monster>
 </monsters>
