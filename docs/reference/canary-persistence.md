@@ -337,6 +337,15 @@ em 12:26:11.866Z), sem erro de permissão no host dir. Os customs carregaram:
 [info] Hunt Tester has logged in. (Protocol: 1525, Profile: current)
 ```
 
+### 8.5 Re-verificação depois de um `stop`/`start` do próprio time
+
+Minutos depois, o `house-rent-r1` (task-54) precisou de um `docker stop`/`start`
+(não recreate) para setar estado de prova no DB com o container parado — o
+SIGTERM do stop salvava por cima dos valores. Os binds seguiram ativos e, depois
+do start, o `sync-canary-live.sh --check` passou de novo: 18365 arquivos, digest
+`101d8bd3f77ea83f9aa02e6e680fc0e9`, binário `427f3f1307ddf20f…`, md5 dos
+arquivos-chave inalterados. Ou seja, `restart` também não toca no estado.
+
 ## 9. O que NÃO está coberto
 
 | item | situação |
