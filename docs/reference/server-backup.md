@@ -21,16 +21,22 @@ $ sudo -n docker inspect -f '{{json .Mounts}}' otbr-server-1
   "Destination":"/data","Driver":"local","Mode":"rw","RW":true,"Propagation":""}]
 ```
 
-Este documento e os três scripts abaixo existem para fechar esse buraco.
+Este documento e os scripts abaixo existem para fechar esse buraco. Desde
+2026-12-11 o `/canary` (e o binário `/usr/bin/canary`) também são **bind-mount de
+diretórios do host**, o que torna o `docker compose up --force-recreate`
+inofensivo por construção — implementação, semeadura, prova e rollback em
+`docs/reference/canary-persistence.md`. O backup continua necessário: ele é a
+cópia **fora do container** (e a única defesa contra perda do disco da VM).
 
 | arquivo (runtime, na VM) | papel |
 | --- | --- |
 | `~/tibia-server/backup-custom.sh` | snapshot versionado para FORA do container |
 | `~/tibia-server/restore-custom.sh` | devolve, com verificação de digest |
 | `~/tibia-server/inventory-custom.sh` | inventário do que é custom vs repo upstream |
+| `~/tibia-server/sync-canary-live.sh` | espelha o `/canary` vivo no dir do host que o compose monta (semeadura e `--check`) |
 | `~/tibia-server/backups/` | destino dos `.tar.gz` (+ `.sha256`) |
 
-Cópias versionadas dos três scripts ficam em `docs/reference/server-backup/`
+Cópias versionadas dos scripts ficam em `docs/reference/server-backup/`
 deste repositório (para sobreviverem à morte da VM). O runtime é o caminho em
 `~/tibia-server/`; para reinstalar a partir do repo:
 
