@@ -15,7 +15,7 @@ vive na camada gravável do container e morre num `docker rm`.
 |---|---|---|
 | (a) custom intencional só no container (ou só no working tree do repo) | **112** | versionado no commit `fb4068a38` |
 | (b) divergência acidental / skew de versão (container congelado na imagem) | **24** | sem ação: repo já tem a versão do commit base |
-| (c) backup/`.disabled` não carregado | **16** | sem ação: não é carregado pelo servidor |
+| (c) backup/`.disabled` não carregado | **25** | sem ação: não é carregado pelo servidor (`data/**`) ou fica fora dele (`/canary` raiz) |
 
 Dos 112 arquivos de (a): **46 novos** (só existiam no container)
 e **66 alterados** (container com conteúdo que o repo não tinha).
@@ -258,11 +258,13 @@ um deploy muda estes 24 arquivos. `linhas divergentes` = soma de +/- .
 | `data/scripts/spells/attack/lesser_front_sweep.lua` | 2 | spell:id 168 → 271 |
 | `data/scripts/talkactions/player/bank.lua` | 6 | validação de `amount` |
 
-### (c) Backup / `.disabled` — 16 arquivos (não versionados)
+### (c) Backup / `.disabled` — 25 arquivos (não versionados)
 
 Não são carregados: `src/lua/scripts/scripts.cpp:105-110` só aceita arquivo cuja extensão seja
 exatamente `.lua` (`.disabled`, `.bak-*` ficam fora). São cópias/variantes manuais; o conteúdo
 vivo equivalente já está versionado (ex.: `hunt_check.lua` ≡ `hunt_check.lua.disabled`).
+
+**20 dentro das árvores `data*/`** (não carregados, cobertos pelo equivalente vivo):
 
 | Arquivo | Tamanho |
 |---|---|
@@ -276,13 +278,26 @@ vivo equivalente já está versionado (ex.: `hunt_check.lua` ≡ `hunt_check.lua
 | `data/modules/scripts/taskboard/rules.lua.bak-bountypts` | 1286 linhas |
 | `data/modules/scripts/taskboard/settings.lua.bak-6000` | 558 linhas |
 | `data/modules/scripts/taskboard/settings.lua.bak-bountypts` | 548 linhas |
+| `data/modules/scripts/taskboard/state.lua.bak-bounty-u32-0713` | 532 linhas |
+| `data/scripts/creaturescripts/player/login.lua.bak-1796500591` | 210 linhas |
+| `data/scripts/creaturescripts/player/login.lua.bak-1796500605` | 210 linhas |
 | `data/scripts/creaturescripts/player/login.lua.bak2-1796500787` | 210 linhas |
+| `data/scripts/creaturescripts/player/offline_training.lua.bak-1796496966` | 83 linhas |
 | `data/scripts/eventcallbacks/monster/rotten_blood_hearts.lua.bak-1796969652` | 96 linhas |
 | `data/scripts/eventcallbacks/monster/rotten_blood_hearts.lua.bak-1796971475` | 114 linhas |
 | `data/scripts/globalevents/custom_exercise_harness.lua.disabled2` | 167 linhas |
 | `data/scripts/globalevents/custom_task11_harness.lua.disabled` | 59 linhas |
 | `data/scripts/globalevents/custom_task11_harness.lua.disabled-1796499505` | 59 linhas |
 
+**5 na raiz do `/canary`** (fora de qualquer árvore carregada; são backups manuais de `config.lua`/`items.xml`):
+
+| Arquivo | Tamanho |
+|---|---|
+| `config.lua.bak-forge-1796505378` | 688 linhas |
+| `config.lua.bak-save-1796499595` | 688 linhas |
+| `config.lua.bak-save2-1796502465` | 688 linhas |
+| `config.lua.bak-wheelpoints-20261211-065408` | 688 linhas |
+| `items.xml.bak-crit-1796524527` | 85317 linhas |
 ## O que ficou de fora, e por quê
 
 1. Itens (b) e (c) acima — justificados nas duas seções.
