@@ -1,0 +1,18 @@
+# systemd --user timer: um pull off-site a cada 15 min (a VM cria um backup a
+# cada 6 h, e agentes criam snapshots pontuais; a transferencia e incremental,
+# entao um tick sem nada novo custa so uma listagem por ssh + re-hash local).
+#
+# Persistent=true: se a workstation estiver desligada, o run perdido acontece no
+# proximo boot — o atraso maximo do off-site e a janela em que este host esteve
+# off (a VM mantem os 10 backups mais novos).
+[Unit]
+Description=pull off-site dos backups do servidor Tibia a cada 15 min
+
+[Timer]
+OnCalendar=*:12/15
+RandomizedDelaySec=60
+Persistent=true
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
