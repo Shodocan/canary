@@ -48,7 +48,8 @@ o clone do repo em `~/tibia-server/canary` (branch `main`). Saída completa em
 ~/tibia-server/inventory-custom.sh --out ~/tibia-server/INVENTORY-CUSTOM.txt
 ```
 
-Números na data da revisão:
+Números medidos em **2026-12-11 07:38 UTC** (o container está vivo, então eles
+mudam):
 
 | # | categoria | qtde |
 | --- | --- | --- |
@@ -56,7 +57,25 @@ Números na data da revisão:
 | B | arquivos que **diferem** do repo (edição local no container) | 91 |
 | C | arquivos dentro de `/canary/backup-*` (backups de agentes) | 1372 em 62 dirs |
 
-`A+B = 163` arquivos são a superfície autoral real. As áreas:
+`A+B = 163` arquivos são a superfície autoral real. **Recontagem em 07:46 UTC,
+oito minutos depois: A=29, B=25, C=1377 em 64 dirs.** A queda não é perda de
+dados: em paralelo, outro trabalho (`docs/reference/server-drift.md`) passou a
+versionar no repo os arquivos custom que estavam soltos, e cada versão reduz o
+`A`. Isso ilustra o ponto: a comparação com o repo depende do repo, o **backup
+não** — ele fotografa o container.
+
+O que continua **fora** do repo mesmo depois do versionamento (só existe no
+container, ou seja, só o backup protege):
+
+- `data-otservbr-global/world/otservbr.otbm` — o **mapa de 184 MB** (não é
+  versionado; é baixado no build da imagem);
+- `sql/custom.sql`, `01-test_account.sql`, `02-test_account_players.sql`;
+- os `*.bak-*` / `*.disabled*` espalhados por `data/**` (histórico pontual dos
+  agentes);
+- a versão **atual** de tudo que o repo só tem como instantâneo: um arquivo
+  editado no container depois do versionamento aparece em `(B)`.
+
+As áreas da superfície autoral:
 
 | área | o que há |
 | --- | --- |
@@ -77,6 +96,10 @@ O inventário também lista, em seções separadas, o que **não** é custom:
 `(D)` 1 arquivo do repo sob `data/**` ausente do container e `(E)` 848 arquivos
 do repo fora de `data/**` (`src/`, `tests/`, `docs/`, `tools/`…), esperados
 porque a imagem de runtime não carrega as fontes C++.
+
+`config.lua` passou a estar versionado no repo (conteúdo idêntico ao do
+container, conferido por md5). Ele contém a **senha do banco em claro**, então
+o commit no fork publica essa senha; o backup também a carrega.
 
 **Limitação do inventário:** se o repo estiver num commit diferente do commit da
 imagem, um arquivo pode cair em `(B)` por defasagem de versão e não por edição
@@ -196,7 +219,8 @@ Base: container `otbr-server-1` `running`, imagem
 `2026-12-11T07:40:54Z`, `RestartCount=0` — **nenhum restart foi feito por este
 trabalho**, e o personagem `yang kai` seguiu caçando durante os testes.
 
-1. **Inventário**: `inventory-custom.sh` → A=72, B=91, C=1372/62.
+1. **Inventário**: `inventory-custom.sh` → A=72, B=91, C=1372/62 (07:38 UTC;
+   recontagem em 07:46 UTC: A=29, B=25, C=1377/64 — ver §2).
 2. **Backup**: `custom-20261211T074428Z-final.tar.gz`, 6993 arquivos,
    85.895.314 bytes, sha256 `3c451a6a9efd2317…`, digest do conteúdo
    `76fba4d62b133963…`, 7000 entradas no tar (6993 + 7 metadados).
@@ -230,6 +254,10 @@ trabalho**, e o personagem `yang kai` seguiu caçando durante os testes.
 10. **Lock**: duas execuções simultâneas terminaram as duas (serializadas).
 11. **Ambiente do cron**: comando rodado com `env -i HOME=… PATH=/usr/bin:/bin`
     terminou `rc=0` e gerou arquivo.
+12. **`--only` em diretório** selecionou `data/scripts/globalevents` (18
+    arquivos) e `--only` com caminho inexistente falhou com mensagem clara.
+13. **`--no-agent-backups`**: 5619 arquivos em vez de 6996 (diferença = os
+    arquivos de `/canary/backup-*`).
 
 Bug encontrado e corrigido durante os testes, para registro: a primeira versão
 do restore extraía com `-C /canary` enquanto as entradas do tar são
