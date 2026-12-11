@@ -13,6 +13,19 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+monster.raceId = 424
+monster.Bestiary = {
+	class = "Humanoid",
+	race = BESTY_RACE_HUMANOID,
+	toKill = 1000,
+	FirstUnlock = 50,
+	SecondUnlock = 500,
+	CharmsPoints = 25,
+	Stars = 3,
+	Occurrence = 0,
+	Locations = "Dwarf Mines (Kazordoon).",
+}
+
 monster.health = 570
 monster.maxHealth = 570
 monster.race = "blood"

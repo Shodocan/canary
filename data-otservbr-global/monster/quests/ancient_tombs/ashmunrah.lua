@@ -18,6 +18,19 @@ monster.bosstiary = {
 	bossRace = RARITY_BANE,
 }
 
+monster.raceId = 91
+monster.Bestiary = {
+	class = "Undead",
+	race = BESTY_RACE_UNDEAD,
+	toKill = 2500,
+	FirstUnlock = 100,
+	SecondUnlock = 1000,
+	CharmsPoints = 50,
+	Stars = 4,
+	Occurrence = 0,
+	Locations = "Pits of Inferno.",
+}
+
 monster.health = 5000
 monster.maxHealth = 5000
 monster.race = "undead"

@@ -13,6 +13,19 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+monster.raceId = 1149
+monster.Bestiary = {
+	class = "Lycanthrope",
+	race = BESTY_RACE_LYCANTHROPE,
+	toKill = 5000,
+	FirstUnlock = 200,
+	SecondUnlock = 2000,
+	CharmsPoints = 100,
+	Stars = 5,
+	Occurrence = 0,
+	Locations = "The Curse Spreads (Vengoth).",
+}
+
 monster.health = 100000
 monster.maxHealth = 100000
 monster.race = "blood"

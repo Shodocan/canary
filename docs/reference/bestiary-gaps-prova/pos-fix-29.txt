@@ -1,0 +1,30 @@
+OP=bg-29 char=Cmd Tester id=268440614
+Morguthis              race=84    inList=true stars=4  beginner=false adept=false expert=true master=true
+Vashresamun            race=85    inList=true stars=4  beginner=false adept=false expert=true master=true
+Mahrdis                race=86    inList=true stars=4  beginner=false adept=false expert=true master=true
+Dipthrah               race=87    inList=true stars=4  beginner=false adept=false expert=true master=true
+Rahemos                race=88    inList=true stars=4  beginner=false adept=false expert=true master=true
+Thalas                 race=89    inList=true stars=4  beginner=false adept=false expert=true master=true
+Omruc                  race=90    inList=true stars=4  beginner=false adept=false expert=true master=true
+Ashmunrah              race=91    inList=true stars=4  beginner=false adept=false expert=true master=true
+Hellgorak              race=403   inList=true stars=5  beginner=false adept=false expert=false master=true
+Madareth               race=414   inList=true stars=5  beginner=false adept=false expert=false master=true
+Ushuriel               race=415   inList=true stars=5  beginner=false adept=false expert=false master=true
+Golgordan              race=416   inList=true stars=5  beginner=false adept=false expert=false master=true
+Latrivan               race=417   inList=true stars=5  beginner=false adept=false expert=false master=true
+Annihilon              race=418   inList=true stars=5  beginner=false adept=false expert=false master=true
+Foreman Kneebiter      race=424   inList=true stars=3  beginner=false adept=true expert=true master=false
+Zugurosh               race=434   inList=true stars=5  beginner=false adept=false expert=false master=true
+Horestis               race=713   inList=true stars=4  beginner=false adept=false expert=true master=true
+Jesse the Wicked       race=763   inList=true stars=2  beginner=true adept=true expert=false master=false
+Robby the Reckless     race=764   inList=true stars=2  beginner=true adept=true expert=false master=false
+Mornenion              race=765   inList=true stars=2  beginner=true adept=true expert=false master=false
+Elvira Hammerthrust    race=766   inList=true stars=2  beginner=true adept=true expert=false master=false
+Feroxa                 race=1149  inList=true stars=5  beginner=false adept=false expert=false master=true
+The Shatterer          race=1165  inList=true stars=5  beginner=false adept=false expert=false master=true
+Mazoran                race=1186  inList=true stars=5  beginner=false adept=false expert=false master=true
+Zorvorax               race=1375  inList=true stars=4  beginner=false adept=false expert=true master=true
+Kalyassa               race=1389  inList=true stars=4  beginner=false adept=false expert=true master=true
+Sir Nictros            race=1754  inList=true stars=5  beginner=false adept=false expert=false master=true
+Sister Hetai           race=2104  inList=true stars=5  beginner=false adept=false expert=false master=true
+Neferi the Spy         race=2105  inList=true stars=5  beginner=false adept=false expert=false master=true

@@ -1,0 +1,22 @@
+[2026-11-12 10:09:16.898] [info] [bgr1] MARK POS2-BEFORE 
+[bgr1]
+OP=bg-mark char=Cmd Tester id=268440614
+MARK POS2-BEFORE
+[2026-11-12 10:09:16.898] [info] [task20] payload executado com sucesso 
+[huntcheck] reach #82 Carlin Cults sem_acesso andou=62 alvo=- 14s
+[huntcheck] reach #83 Krailos Nightmare Ruins acesso_ok andou=0 alvo=33598,31609,8 2s
+[bgr1]
+OP=bg-spawnk char=Cmd Tester id=268440614
+SPAWNK 'Jesse The Wicked' id=1342260610 maxhp=1 hp=1 race=763 pos=32369,32241,7
+[2026-11-12 10:09:18.900] [info] [task20] payload executado com sucesso 
+[huntcheck] reach #84 Feyrist Surface acesso_ok andou=16 alvo=33525,32227,7 3s
+[huntcheck] reach #85 Feyrist Mini Rosha acesso_ok andou=6 alvo=33550,32294,7 2s
+[huntcheck] reach #86 Edron Werecreatures acesso_ok andou=0 alvo=33193,31913,8 1s
+[huntcheck] reach #87 Issavi Surface (SD) acesso_ok andou=6 alvo=33852,31485,7 2s
+[huntcheck] reach #88 Exotic Cave acesso_ok andou=10 alvo=33913,31447,8 3s
+[huntcheck] reach #89 Sea Serpents acesso_ok andou=0 alvo=31977,31235,9 1s
+[huntcheck] reach #90 Old Fortress (-2 / -3 Heroes) acesso_ok andou=6 alvo=33299,31526,9 2s
+[bgr1]
+OP=bg-kill char=Cmd Tester id=268440614
+KILL-CHECK name=Jesse the Wicked race=763 inList=true stars=2 isUnlocked ok=true res=nil kills=1 storage=1
+[2026-11-12 10:09:36.902] [info] [task20] payload executado com sucesso 

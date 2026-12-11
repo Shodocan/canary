@@ -18,6 +18,19 @@ monster.bosstiary = {
 	bossRace = RARITY_NEMESIS,
 }
 
+monster.raceId = 765
+monster.Bestiary = {
+	class = "Humanoid",
+	race = BESTY_RACE_HUMANOID,
+	toKill = 500,
+	FirstUnlock = 25,
+	SecondUnlock = 250,
+	CharmsPoints = 15,
+	Stars = 2,
+	Occurrence = 0,
+	Locations = "Shadowthorn (Venore).",
+}
+
 monster.health = 190
 monster.maxHealth = 190
 monster.race = "blood"
