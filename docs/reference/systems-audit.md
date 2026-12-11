@@ -62,10 +62,10 @@ Os testes do harness rodam sobre o char **online** (o payload resolve por nome).
 | **Imbuements** | **OK** (shrine aplica, efeito aparece, remoção devolve) | §2 | não precisou |
 | **Bestiary + Charms** | **OK** (kill conta, ponto no limiar exato, compra/ativa e o dano do charm bate a fórmula) | §3 | não precisou |
 | **Market** | **OK** (cria venda/compra, cancela devolvendo o item na inbox, expira devolvendo dinheiro no banco) | §4 | não precisou (só ajustes no harness) |
-| Houses | **PARCIAL**: dono/entrada/item/save OK; **aluguel não é cobrado** (paidUntil re-escrito no boot) | §5 | precisa decisão (config/loader) |
+| Houses | **OK** (dono/entrada/item/save OK; **aluguel agora é cobrado** no vencimento) | §5 | `task-54` (ver §5.1) |
 | **Inbox / store inbox** | **OK** (entrega online/offline, retirada, store inbox; exige `FLAG_NOLIMIT`) | §6 | não precisou |
 | Achado de API | `Inbox:addItem`/`Tile:addItem` em casa exigem `FLAG_NOLIMIT`; `house:getTiles()` é vazio até o chunk carregar | §5, §6 | ajustes no harness |
-| Achado de comportamento | **aluguel de casa nunca é debitado** (boot refaz `paidUntil = agora+30d` e o loader ignora `houses.paid`) | §5, §7 | decisão pendente |
+| Achado de comportamento | **aluguel de casa nunca era debitado** (boot refazia `paidUntil = agora+periodo` e o loader ignorava `houses.paid`) | §5.1 | corrigido na `task-54` |
 
 ---
 
@@ -168,7 +168,7 @@ oferta é criada" — fica registrado porque qualquer script de teste esbarra:
 
 ---
 
-## 5. Houses — PARCIAL (item persiste; o aluguel **não é cobrado**)
+## 5. Houses — OK (item persiste; aluguel **cobrado** — ver §5.1)
 
 | passo | evidência literal |
 | --- | --- |
@@ -176,14 +176,72 @@ oferta é criada" — fica registrado porque qualquer script de teste esbarra:
 | entrar/sair | `House:getTiles()` vem **vazio** até o chunk do mapa carregar (não é bug): `HS-ENTER tilesType=table nTiles=0`; depois de teleportar para a área, `HS-CHECK ... tiles=39` |
 | item na casa | `Tile(pos):addItem(itemId, 1, FLAG_NOLIMIT)` → `HS-ITEM(tile) houseId=2631 itemId=7876 ... conferencia no tile: userdata` |
 | **item sobrevive ao save** | `save` + boot (`StartedAt 11:58:00Z`); depois do boot: `HS-CHECK houseId=2631 ... item 7876 encontrado no tile 32711,31659,6 count=2` |
-| **pagar aluguel** | **não cobra**: banco do dono fica em 2.000.000 e `houses.paid` fica sempre ~agora+30 dias; forçando `paid` para o passado por SQL e bootando, o DB voltou para +30 dias e o banco não mudou |
+| **pagar aluguel** | **cobra** desde a `task-54` (§5.1): com `paid` no passado, o aluguel é debitado do banco, `paid` avança um período e a casa é mantida; sem dinheiro, carta de aviso (7 no total) e depois a casa é liberada |
 
-Causa do aluguel (código): o carregador de casas lê `houses` **sem a coluna `paid`**
-(`iomapserialize.cpp:299`) e chama `house->setOwner(owner, false)` (linha 365); o
-`setOwner` seta `paidUntil = agora + HOUSE_RENT_PERIOD` (`house.cpp:113-129`; aqui o
-config é `houseRentPeriod = "monthly"`). O único ponto que chama `payHouses` é o
-startup (`canary_server.cpp:370`) e ele encontra `paidUntil > agora` → pula. Como
-todo boot refaz esse `+30 dias`, o aluguel nunca é debitado.
+Causa do aluguel (código, antes do fix): o carregador de casas lia `houses` **sem a
+coluna `paid`** (`iomapserialize.cpp:299`) e chamava `house->setOwner(owner, false)`
+(linha 365); o `setOwner` seta `paidUntil = agora + HOUSE_RENT_PERIOD`
+(`house.cpp:113-129`; aqui o config é `houseRentPeriod = "monthly"`). O único ponto
+que chamava `payHouses` era o startup (`canary_server.cpp:370`) e ele encontrava
+`paidUntil > agora` → pulava. Como todo boot refazia esse `+30 dias`, o aluguel
+nunca era debitado.
+
+### 5.1 Correção do aluguel (`task-54`, recompilado)
+
+Comportamento oficial restaurado: o vencimento persistido vale e o aluguel é
+cobrado quando vence. Duas partes, ambas mínimas:
+
+1. **Load respeita o que o save grava** (`src/io/iomapserialize.cpp`): o `SELECT`
+   de `loadHouseInfo` passou a trazer `paid` e `warnings`, e o caminho de retomada
+   (dono existente) reaplica os dois **depois** do `setOwner(owner, false)` — o
+   `setOwner` fica sendo só o fallback de "dono novo" (leilão/transferência), que
+   é onde `paid = 0` e a contagem de avisos realmente devem reiniciar.
+2. **Checagem periódica** (`src/canary_server.cpp`): `setupHousesRent()` continua
+   cobrando no boot (o que venceu com o servidor desligado) e agora agenda um
+   `g_dispatcher().cycleEvent(1 h)` que chama `payHouses` **só se** houver casa
+   com `getPaidUntil() <= agora` (`hasOverdueHouse`). O `payHouses` varre o
+   `std::map` inteiro e, para cada casa com dono, carrega o dono offline do banco
+   e salva — o filtro evita esse I/O de hora em hora quando nada venceu. O
+   intervalo de 1 h foi escolhido por não bloquear o tick (roda na lane
+   `Maintenance`, como os outros ciclos do `Game::start`) e por ser curto o
+   bastante para o vencimento ser percebido no dia.
+
+**Custo medido**: 11 ms, 75 ms e 15 ms em três boots (`[Houses] aluguel conferido
+no boot em X ms`), com 993 casas no mapa e 3 com dono — ou seja, o custo é
+dominado pelas casas com dono, e o ciclo horário sem vencimento é um scan de 993
+entradas de `std::map`.
+
+**Efeito para o usuário**: agora existe custo. Casa alugada debita o aluguel
+(`houseRentRate = 1.0` × `rent`, ex.: Castle of the Winds 500.000/mês) quando
+vence; com saldo, o vencimento anda 30 dias. Sem saldo, chega uma carta na inbox
+("The monthly rent of N gold ... is payable. Have it within X days or you will
+lose this house.") e, no 7º vencimento sem pagar, a casa é liberada (`owner=0`) e
+os itens vão para o depot do dono.
+
+**Prova** (detalhe literal em `docs/reference/houses-rent/prova.txt`): com o
+container **parado** — o set com o servidor rodando é sobrescrito pelo save do
+shutdown — o DB foi preparado com `paid` 1 h no passado nas três casas:
+
+| casa | cenário | medido |
+| --- | --- | --- |
+| 2630 (rent 50.000, dono online com 1.995.000) | paga | banco 1.995.000 → **1.945.000**; `paid` 2026-12-11 11:28:44Z → **2027-01-10 12:28:49Z** (+30 dias exatos); dono mantido |
+| 2628 (rent 500.000, dono offline com 60.000, warnings 0) | sem dinheiro | **carta** `itemtype=3506` na inbox; `warnings` 0 → **1**; `paid` segue vencido; casa mantida |
+| 2631 (rent 100.000, dono offline com 60.000, warnings 7) | sem dinheiro no 7º aviso | **casa perdida**: `owner=0`, `paid=0` |
+
+**Como reverter** (dois níveis):
+
+- Sem recompilar: `houseRentPeriod = "never"` no `config.lua` desliga a cobrança
+  (o `setupHousesRent` mapeia para `RENTPERIOD_NEVER` e o `payHouses` sai cedo) —
+  mas aí o load continua respeitando `paid`.
+- Voltando o binário: `docker cp /canary/canary.bak-pre-houserent-20261211T121855Z
+  otbr-server-1:/usr/bin/canary` (sha `ccf8cb5e…`) e um save-restart; no host da
+  VM há também `~/tibia-server/canary-houserent-427f3f13` como cópia do fix.
+- No código: `git revert <commit>` (o commit toca só `iomapserialize.cpp`,
+  `canary_server.cpp` e os docs).
+
+**Nota (pré-existente, não mexida)**: `payHouses` não zera a contagem de avisos
+quando a casa paga; `setOwner(0)` grava `state=0` no UPDATE mas a memória segue
+`Rented`, e o save persiste `state=2` com `owner=0`.
 
 Notas de harness (não são bug do servidor): `Tile:addItem` em tile de casa devolve
 `NOTPOSSIBLE` sem `FLAG_NOLIMIT`; `house:getTiles()` é preenchido sob demanda.
@@ -226,11 +284,10 @@ Achados de API (não bug do servidor, mas obrigatórios para qualquer script):
    `Player::hasCondition`/`addCondition` para char com group access) e medir
    `dur` em t0/t0+90 s; o caminho `ImbuementDecay::checkImbuementDecay` existe e
    é agendado de 1 em 1 s.
-2. **Aluguel de casa** (§5): decidir o comportamento — hoje o boot reescreve
-   `paidUntil = agora + houseRentPeriod` e o `payHouses` (só no startup) nunca
-   debita; o `houses.paid` do DB é ignorado no load (`iomapserialize.cpp:299`).
-   Opções: carregar `paid` no load, ou rodar `payHouses` fora do startup
-   (ex.: no save diário), ou trocar `houseRentPeriod`.
+2. **Aluguel de casa** (§5.1): **resolvido na `task-54`** — o load passou a
+   respeitar `houses.paid`/`warnings` e um ciclo horário chama `payHouses` sobre
+   casas vencidas (com filtro). Prova A/B/C e como reverter em §5.1 e em
+   `docs/reference/houses-rent/prova.txt`.
 3. Confirmação da venda expirada no Market já obtida
    (`HIST id=3 sale=1 ... state=2`), com o mesmo caminho de item→inbox do cancel.
 

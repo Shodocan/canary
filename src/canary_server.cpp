@@ -113,6 +113,40 @@ namespace {
 			configuredWorldIp
 		);
 	}
+
+	// Intervalo do ciclo que confere vencimento de aluguel (1 hora). O boot cobra o que
+	// venceu enquanto o servidor esteve desligado; o ciclo cobre o servidor que fica ligado.
+	constexpr uint32_t houseRentCheckIntervalMs = 60 * 60 * 1000;
+
+	[[nodiscard]] RentPeriod_t getConfiguredRentPeriod() {
+		const std::string strRentPeriod = asLowerCaseString(g_configManager().getString(HOUSE_RENT_PERIOD));
+		if (strRentPeriod == "yearly") {
+			return RENTPERIOD_YEARLY;
+		}
+		if (strRentPeriod == "weekly") {
+			return RENTPERIOD_WEEKLY;
+		}
+		if (strRentPeriod == "monthly") {
+			return RENTPERIOD_MONTHLY;
+		}
+		if (strRentPeriod == "daily") {
+			return RENTPERIOD_DAILY;
+		}
+		return RENTPERIOD_NEVER;
+	}
+
+	// payHouses() carrega do banco e salva o dono de cada casa; sem este filtro o ciclo
+	// pagaria esse custo de hora em hora mesmo sem nada vencido.
+	[[nodiscard]] bool hasOverdueHouse() {
+		const time_t now = time(nullptr);
+		for (const auto &[houseId, house] : g_game().map.houses.getHouses()) {
+			static_cast<void>(houseId);
+			if (house->getOwner() != 0 && house->getPaidUntil() <= now) {
+				return true;
+			}
+		}
+		return false;
+	}
 }
 
 CanaryServer::CanaryServer(
@@ -352,22 +386,33 @@ void CanaryServer::loadMaps() const {
 }
 
 void CanaryServer::setupHousesRent() {
-	RentPeriod_t rentPeriod;
-	std::string strRentPeriod = asLowerCaseString(g_configManager().getString(HOUSE_RENT_PERIOD));
+	const RentPeriod_t rentPeriod = getConfiguredRentPeriod();
 
-	if (strRentPeriod == "yearly") {
-		rentPeriod = RENTPERIOD_YEARLY;
-	} else if (strRentPeriod == "weekly") {
-		rentPeriod = RENTPERIOD_WEEKLY;
-	} else if (strRentPeriod == "monthly") {
-		rentPeriod = RENTPERIOD_MONTHLY;
-	} else if (strRentPeriod == "daily") {
-		rentPeriod = RENTPERIOD_DAILY;
-	} else {
-		rentPeriod = RENTPERIOD_NEVER;
-	}
-
+	const auto rentStart = std::chrono::steady_clock::now();
 	g_game().map.houses.payHouses(rentPeriod);
+	const auto rentElapsed = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - rentStart).count();
+	logger.info("[Houses] aluguel conferido no boot em {} ms", rentElapsed);
+
+	// payHouses() so existia neste ponto: num servidor ligado por dias/semanas a casa vencia
+	// e o aluguel so era cobrado no restart seguinte. O ciclo abaixo reusa a config e o
+	// filtro de vencimento; o lambda nao captura `this` (usa os singletons) para nao depender
+	// da vida desta instancia.
+	[[maybe_unused]] auto rentEventId = g_dispatcher().cycleEvent(
+		houseRentCheckIntervalMs,
+		[] {
+			const RentPeriod_t period = getConfiguredRentPeriod();
+			if (period == RENTPERIOD_NEVER || !hasOverdueHouse()) {
+				return;
+			}
+
+			const auto started = std::chrono::steady_clock::now();
+			g_game().map.houses.payHouses(period);
+			const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
+			g_logger().info("[Houses] aluguel vencido cobrado em {} ms", elapsed);
+		},
+		"CanaryServer::checkHousesRent",
+		DispatcherLane::Maintenance
+	);
 }
 
 void CanaryServer::logInfos() {
