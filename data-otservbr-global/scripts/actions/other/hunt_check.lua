@@ -969,6 +969,10 @@ local function runFileCommand(line)
 	end
 	if cmd == "exp" then return cmdExp(args) end
 	if cmd == "mtype" then return cmdMtype(args) end
+	if cmd == "scanat" then
+		local x, y, z, r = args:match("^(%d+),%s*(%d+),%s*(%d+),?%s*(%d*)")
+		return cmdScanAt(x, y, z, r, token)
+	end
 	if cmd == "names" then
 		local a, b, c = args:match("^(%d*)%s*(%d*)$")
 		local a2, b2, path = namesReport(a, b)
@@ -1007,6 +1011,7 @@ function cmdTick.onTime(interval)
 		if line:match("%S") then cmds[#cmds + 1] = line end
 	end
 	if #cmds == 0 then return true end
+	scanatSeq = 0
 	local out = {}
 	for _, c in ipairs(cmds) do
 		local ok, result = pcall(runFileCommand, c)
@@ -1019,6 +1024,45 @@ function cmdTick.onTime(interval)
 end
 cmdTick:interval(1000)
 cmdTick:register()
+
+----------------------------------------------------------------------------
+-- scanat: PROVA DE SPAWN (teleporta o ator no ponto e escaneia em volta)
+-- Uso por arquivo: scanat X,Y,Z [raio] [@Char]  (raio default 8)
+-- Cada linha do lote e agendada com passo SCANAT_STEP para nao se atropelarem;
+-- resultado vai para /data/huntcheck/scanat-report.txt (truncado no 1o do lote).
+----------------------------------------------------------------------------
+local scanatSeq = 0
+local SCANAT_STEP = 5000
+local SCANAT_SETTLE = 3500
+local SCANAT_REPORT = CHECK_DIR .. "scanat-report.txt"
+
+local function cmdScanAt(x, y, z, r, token)
+	x, y, z = tonumber(x), tonumber(y), tonumber(z)
+	if not x or not y or not z then return "scanat: use X,Y,Z [raio] [@Char]" end
+	local actor, err = actorFromToken(token)
+	if not actor then return "scanat: " .. err end
+	r = tonumber(r) or 8
+	scanatSeq = scanatSeq + 1
+	local seq = scanatSeq
+	addEvent(function()
+		if actor:isRemoved() then return end
+		actor:teleportTo(Position(x, y, z))
+		addEvent(function()
+			local live = scanAround(x, y, z, r)
+			local parts = {}
+			for _, c in ipairs(live) do parts[#parts + 1] = string.format("%s@%d", c.name, c.d) end
+			local p = actor:getPosition()
+			local fh = io.open(SCANAT_REPORT, seq == 1 and "w" or "a")
+			if fh then
+				fh:write(string.format("%d,%d,%d\ttile=%s\tchar=%s\tpos=%d,%d,%d\tvivos=%d\t[%s]\n",
+					x, y, z, tileStatus(x, y, z), actor:getName(), p.x, p.y, p.z, #live, table.concat(parts, ", ")))
+				fh:close()
+			end
+			log(string.format("scanat %s vivos=%d", fmtCoord(x, y, z), #live))
+		end, SCANAT_SETTLE)
+	end, (seq - 1) * SCANAT_STEP)
+	return string.format("scanat %s r=%d agendado (#%d)", fmtCoord(x, y, z), r, seq)
+end
 
 ----------------------------------------------------------------------------
 -- talkaction
@@ -1053,6 +1097,11 @@ function huntCheck.onSay(player, words, param)
 	end
 	if first == "exp" then reply("\n" .. cmdExp(args:match("^exp%s+(.+)$") or "")) return true end
 	if first == "mtype" then reply(cmdMtype(args:match("^mtype%s+(.+)$") or "")) return true end
+	if first == "scanat" then
+		local x, y, z, r = args:match("^scanat%s+(%d+),%s*(%d+),%s*(%d+),?%s*(%d*)")
+		reply("\n" .. cmdScanAt(x, y, z, r, "@" .. player:getName():gsub(" ", "_")))
+		return true
+	end
 	if first == "names" then
 		local a, b, path = namesReport()
 		reply(string.format("names: sem_tipo=%d sem_spawn=%d -> %s", a, b, path))
@@ -1070,7 +1119,7 @@ function huntCheck.onSay(player, words, param)
 		reply(string.format("test: iniciado -> %s", RUNTIME_REPORT))
 		return true
 	end
-	reply(string.format("uso: list [filtro] | tp <nome> | probe X,Y,Z | scan [raio] | exp <nome> | mtype <nome> | check [de] [ate] | test [de] [ate] | names | status"))
+	reply(string.format("uso: list [filtro] | tp <nome> | probe X,Y,Z | scan [raio] | scanat X,Y,Z [raio] | exp <nome> | mtype <nome> | check [de] [ate] | test [de] [ate] | names | status"))
 	return true
 end
 huntCheck:separator(" ")
