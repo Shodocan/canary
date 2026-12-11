@@ -34,7 +34,9 @@ cópia **fora do container** (e a única defesa contra perda do disco da VM).
 | `~/tibia-server/restore-custom.sh` | devolve, com verificação de digest |
 | `~/tibia-server/inventory-custom.sh` | inventário do que é custom vs repo upstream |
 | `~/tibia-server/sync-canary-live.sh` | espelha o `/canary` vivo no dir do host que o compose monta (semeadura e `--check`) |
+| `~/tibia-server/backup-db.sh` | dump consistente do MariaDB (`otbr-db-1`) para `~/tibia-server/backups-db/` — o `/canary` não cobre o banco |
 | `~/tibia-server/backups/` | destino dos `.tar.gz` (+ `.sha256`) |
+| `~/tibia-server/backups-db/` | destino dos `db-canary-<UTC>.sql.gz` (+ `.sha256`/`db-meta`) |
 
 Cópias versionadas dos scripts ficam em `docs/reference/server-backup/`
 deste repositório (para sobreviverem à morte da VM). O runtime é o caminho em
@@ -150,6 +152,32 @@ Garantias:
 O `_meta/README.md` e o `_meta/backup-meta.json` de cada arquivo dizem o que é
 aquele backup, de qual container/imagem, com quantos arquivos e qual digest.
 O `_meta/inventory-custom.txt` (resumo) entra junto.
+
+### 3.1 Banco (`backup-db.sh`) — o que o tar acima não cobre
+
+`/canary` não tem o banco: chars, accounts, storages, KV, houses e market vivem
+no volume `otbr_db_volume` (`/var/lib/mysql` do container `otbr-db-1`). O
+`backup-db.sh` faz o dump consistente e é puxado pelo pipeline off-site
+(`docs/reference/offsite-backup.md` §3.5):
+
+```
+~/tibia-server/backup-db.sh                  # backups-db/db-canary-<UTC>.sql.gz
+~/tibia-server/backup-db.sh --label manual   # sufixo no nome
+~/tibia-server/backup-db.sh --keep 28        # retenção: 28 mais novos + 1/semana
+~/tibia-server/backup-db.sh --no-users       # omite usuários/grants
+~/tibia-server/backup-db.sh --list | --check # inventário / sha256+gzip -t
+```
+
+- `mariadb-dump --single-transaction --routines --events --triggers --hex-blob
+  --default-character-set=utf8mb4` — snapshot InnoDB sem travar o servidor vivo.
+  O dump **não** traz `CREATE DATABASE`/`USE` (restaura em `canary` ou em
+  `canary_drill`). Fora do snapshot: só `players_online` (MEMORY, sessão).
+- Valida antes de publicar (`gzip -t`, contagem de `CREATE TABLE` == contagem
+  viva, marcador `Dump completed`, sha256) e grava `.sha256` + `db-meta-<UTC>.json`
+  com as contagens de todas as tabelas (baseline do drill).
+- Roda sob `nice -n 10 ionice -c3`; medido: **1,12 s** e 441 KiB para 69 tabelas.
+- O restore (drill e reconstrução do zero) está em
+  `docs/reference/offsite-backup.md` §4.4/§4.5.
 
 ## 4. Restore
 
@@ -274,7 +302,9 @@ erro de caminho — a correção passa a extrair em `dirname /canary`, isto é `
 
 ## 7. Limitações conhecidas
 
-- **Não** há backup do banco (`/data` é volume, o backup dele é outro assunto).
+- O `backup-custom.sh` **não** cobre o banco: `/data` é o volume `otbr_db_volume`.
+  Isso é papel do `backup-db.sh` (dump `--single-transaction`, `db-canary-<UTC>.sql.gz`)
+  e do pipeline off-site — ver `docs/reference/offsite-backup.md` §3.5/§4.4/§4.5.
 - `cache/` não é arquivado: depois de um restore num container novo o primeiro
   boot recompila o bytecode Lua (mais lento, sem perda).
 - O manifesto é gerado em 3 passadas de leitura sobre o `/canary` vivo; se um
@@ -284,8 +314,10 @@ erro de caminho — a correção passa a extrair em `dirname /canary`, isto é `
   falso positivo.
 - `data/json/eventscheduler/events.json` muda com os eventos: num dia com
   troca de evento o `--skip-if-same` deixa de pular (correto, é conteúdo real).
-- Os backups ficam em disco **local da VM** (`~/tibia-server/backups`). Se o
-  disco da VM morrer, eles morrem junto — não há cópia off-site. O cron de 6 h
-  com retenção 10 mantém uma janela curta, não um arquivo histórico.
+- Os backups ficam em disco **local da VM** (`~/tibia-server/backups`,
+  `~/tibia-server/backups-db`): sozinhos, morrem com o disco da VM. A cópia
+  off-site em `/games/tibia-backups/` (datapack + banco) é o que protege contra a
+  perda do host — `docs/reference/offsite-backup.md`. O cron de 6 h com retenção
+  10 mantém uma janela curta, não um arquivo histórico.
 - Nada aqui cobre o cliente nem o bot (`zerobot`); `~/tibia` e o cliente Linux
   são outro escopo.

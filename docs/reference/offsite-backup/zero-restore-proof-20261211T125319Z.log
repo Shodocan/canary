@@ -1,0 +1,19 @@
+== prova de reconstrucao DO ZERO a partir da copia off-site
+   dump: db-canary-20261211T125115Z.sql.gz
+   inicio: 2026-12-11T12:53:19Z
+db-canary-20261211T125115Z.sql.gz: OK
+-- 1) container virgem: mariadb:11.4 com o env do compose
+11.4.14-MariaDB-ubu2404
+-- 2) restaurando 20261211T125115Z (dump off-site)
+   tabelas restauradas: 69
+-- 3) aplicando usuarios/grants (o compose ja criou os usuarios -> -f)
+   usuarios canary/healthcheck: canary@%,healthcheck@127.0.0.1,healthcheck@::1,healthcheck@localhost
+   grants canary@%: GRANT USAGE ON *.* TO `canary`@`%` IDENTIFIED BY PASSWORD '*D1C858894D24430CFDA6BC3B74512F198D3A2650' GRANT ALL PRIVILEGES ON `canary`.* TO `canary`@`%` 
+-- 4) fidelidade: contagens das 69 tabelas x db-meta do dump
+   OK: 69 tabelas com contagem IDENTICA ao db-meta
+-- 5) o que o start.sh procura: server_config presente (nao reimporta schema.sql)
+   show tables like 'server_config' -> server_config
+-- 6) usuario da aplicacao conecta por TCP e le os dados
+   canary@127.0.0.1: select count(*) from players = 305
+-- 7) container descartavel derrubado no fim (--rm)
+   fim: 2026-12-11T12:53:26Z

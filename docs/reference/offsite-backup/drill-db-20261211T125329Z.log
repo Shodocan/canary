@@ -1,0 +1,44 @@
+== restore drill do DUMP a partir da copia off-site — 2026-12-11T12:53:29Z
+   host: walisson-workstation   copia: /games/tibia-backups
+   artefato: /games/tibia-backups/db/db-canary-20261211T125115Z.sql.gz
+   schema de teste: canary_drill (criado e dropado no fim; o banco vivo so e lido)
+
+-- 1) sha256 do dump contra o sidecar + gzip -t
+db-canary-20261211T125115Z.sql.gz: OK
+   gzip -t OK   sha256=e95f242a10c24555af42e642a87471e39f226417338e3fc2a246c61a0d195ed4
+   sha256 registrado na verificacao do pull: e95f242a10c24555af42e642a87471e39f226417338e3fc2a246c61a0d195ed4
+
+-- 2) baseline do dump (db-meta-20261211T125115Z.json)
+   criado_utc: 2026-12-11T12:51:16Z
+   tabelas no dump: 69
+   key_counts: "players":305,"accounts":122,"player_items":3034,"player_storage":86654,"kv_store":14610,"houses":993,"market_offers":283
+   baseline de fidelidade: 69 tabela(s) com contagem registrada
+
+-- 3) restaurando o dump off-site em canary_drill (charset/collation do vivo)
+   canary_drill criado (utf8mb4 utf8mb4_uca1400_ai_ci)
+   restore OK — 69 tabela(s) restaurada(s)
+
+-- 4) FIDELIDADE: contagem de TODAS as tabelas do drill x baseline do dump
+   OK: 69 tabelas com contagem IDENTICA ao baseline
+
+-- 5) ROUND-TRIP: redump do canary_drill (mesmos flags) x dump off-site, sem comentarios
+   OK: redump identico byte a byte fora os comentarios (115805 linhas)
+
+-- 6) DELTA contra o banco VIVO (canary) — escrita posterior ao snapshot
+   tabelas-chave (delta = vivo - dump):
+     players              dump=305       vivo=305       delta=+0
+     accounts             dump=122       vivo=122       delta=+0
+     player_items         dump=3034      vivo=3034      delta=+0
+     player_storage       dump=86654     vivo=86654     delta=+0
+     kv_store             dump=14610     vivo=14610     delta=+0
+     houses               dump=993       vivo=993       delta=+0
+     market_offers        dump=283       vivo=283       delta=+0
+   demais tabelas com delta != 0:
+     player_inboxitems                        dump=7         vivo=8         delta=+1
+   tabelas sem delta: 68 de 69
+
+   canary_drill dropado
+   conferencia: schemata 'canary_drill' = 0
+
+== DRILL DO DUMP OK — a copia off-site restaura e reproduz o dump
+   log: /games/tibia-backups/drills/drill-db-20261211T125329Z.log
