@@ -95,7 +95,17 @@ install -m 0644 docs/reference/offsite-backup/tibia-offsite-backup.* -t ~/.confi
 systemctl --user daemon-reload && systemctl --user enable --now tibia-offsite-backup.timer
 ```
 
-### 3.1 Garantias (falha fechado)
+### 3.1 Nota sobre o `git push` (infra do repositório)
+
+O `origin` deste repo é o clone **não-bare** `~/tibia-server/canary` na própria
+VM. Em 2026-12-11 o push passou a ser aceito com
+`receive.denyCurrentBranch=ignore` nesse clone (o worktree dele está sujo pelos
+agentes e `updateInstead` recusa o push inteiro por causa disso). O ref avança e
+o worktree do clone fica parado; o conteúdo novo é materializado com
+`git checkout HEAD -- <paths>`. Nada disso toca o servidor: são config/arquivos
+do clone de referência, não do `/canary` vivo.
+
+### 3.2 Garantias (falha fechado)
 
 1. `ssh -o BatchMode=yes`: sem prompt; VM fora do ar = run falha, nada é apagado.
 2. **sha256 em três vias** para cada arquivo novo: digest do `.sha256` (gravado
@@ -109,7 +119,7 @@ systemctl --user daemon-reload && systemctl --user enable --now tibia-offsite-ba
 6. `flock` serializa runs concorrentes; `.part` de transferência interrompida é
    retomado do zero no próximo tick.
 
-### 3.2 Rotação
+### 3.3 Rotação
 
 Local (o que sobrevive aqui): **os 7 snapshots mais novos + 1 por semana ISO, por
 4 semanas** (`DAILY_KEEP`, `WEEKLY_WEEKS`). Binário: 3 versões (`BIN_KEEP`).
@@ -127,7 +137,7 @@ Ajustar sem editar o script (o systemd passa por `Environment=`):
 DAILY_KEEP=14 WEEKLY_WEEKS=8 /games/tibia-backups/pull-offsite.sh
 ```
 
-### 3.3 Operação
+### 3.4 Operação
 
 ```sh
 /games/tibia-backups/pull-offsite.sh              # pull + verificação + rotação
