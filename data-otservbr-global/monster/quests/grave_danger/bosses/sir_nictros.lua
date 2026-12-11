@@ -13,6 +13,19 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+monster.raceId = 1754
+monster.Bestiary = {
+	class = "Undead",
+	race = BESTY_RACE_UNDEAD,
+	toKill = 5000,
+	FirstUnlock = 200,
+	SecondUnlock = 2000,
+	CharmsPoints = 100,
+	Stars = 5,
+	Occurrence = 0,
+	Locations = "Grave Danger.",
+}
+
 monster.health = 75000
 monster.maxHealth = 75000
 monster.race = "venom"

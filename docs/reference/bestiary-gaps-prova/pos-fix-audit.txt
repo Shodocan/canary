@@ -1,0 +1,7 @@
+# harness /data/task20, op `bg-audit`, char Cmd Tester — DEPOIS do boot de 10:03Z
+OP=bg-audit char=Cmd Tester id=268440614
+bestiaryList=774 catalogo=774 sem-bestiary=0
+pool[beginner]=158
+pool[adept]=456
+pool[expert]=489
+pool[master]=256

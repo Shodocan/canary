@@ -1,0 +1,19 @@
+[2026-11-12 10:08:32.898] [info] [bgr1] MARK POS-BEFORE 
+[bgr1]
+OP=bg-mark char=Cmd Tester id=268440614
+MARK POS-BEFORE
+[2026-11-12 10:08:32.898] [info] [task20] payload executado com sucesso 
+[bgr1]
+OP=bg-spawnk char=Cmd Tester id=268440614
+SPAWNK 'Morguthis' id=1342260606 maxhp=1 hp=1 race=84 pos=32369,32241,7
+[2026-11-12 10:08:36.899] [info] [task20] payload executado com sucesso 
+[huntcheck] reach #75 Water Elementals sem_acesso andou=101 alvo=- 15s
+[huntcheck] reach #76 Mutated Tigers & Bog Raiders acesso_ok andou=6 alvo=32653,31116,7 2s
+[huntcheck] reach #77 Krailos Surface / Bug Cave acesso_ok andou=28 alvo=33684,31695,7 5s
+[huntcheck] reach #78 Wyrms Liberty Bay acesso_ok andou=0 alvo=32387,32829,9 1s
+[huntcheck] reach #79 Yielothax acesso_ok andou=0 alvo=32974,31596,9 2s
+[huntcheck] reach #80 Muggy Plains acesso_ok andou=0 alvo=33173,31290,8 1s
+[bgr1]
+OP=bg-kill char=Cmd Tester id=268440614
+KILL-CHECK name=Morguthis race=84 inList=true stars=4 isUnlocked ok=true res=nil kills=1804 storage=1804
+[2026-11-12 10:08:53.899] [info] [task20] payload executado com sucesso 

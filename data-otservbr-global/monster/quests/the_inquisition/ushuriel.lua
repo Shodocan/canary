@@ -17,6 +17,19 @@ monster.events = {
 	"InquisitionBossDeath",
 }
 
+monster.raceId = 415
+monster.Bestiary = {
+	class = "Demon",
+	race = BESTY_RACE_DEMON,
+	toKill = 5000,
+	FirstUnlock = 200,
+	SecondUnlock = 2000,
+	CharmsPoints = 100,
+	Stars = 5,
+	Occurrence = 0,
+	Locations = "Halls of the Inquisition.",
+}
+
 monster.health = 31500
 monster.maxHealth = 31500
 monster.race = "fire"

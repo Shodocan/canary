@@ -13,6 +13,19 @@ monster.outfit = {
 	lookMount = 0,
 }
 
+monster.raceId = 1375
+monster.Bestiary = {
+	class = "Dragon",
+	race = BESTY_RACE_DRAGON,
+	toKill = 2500,
+	FirstUnlock = 100,
+	SecondUnlock = 1000,
+	CharmsPoints = 50,
+	Stars = 4,
+	Occurrence = 0,
+	Locations = "Edron Vampire Crypt (The First Dragon).",
+}
+
 monster.health = 10000
 monster.maxHealth = 10000
 monster.race = "undead"

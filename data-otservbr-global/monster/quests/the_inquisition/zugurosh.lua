@@ -22,6 +22,19 @@ monster.bosstiary = {
 	bossRace = RARITY_BANE,
 }
 
+monster.raceId = 434
+monster.Bestiary = {
+	class = "Demon",
+	race = BESTY_RACE_DEMON,
+	toKill = 5000,
+	FirstUnlock = 200,
+	SecondUnlock = 2000,
+	CharmsPoints = 100,
+	Stars = 5,
+	Occurrence = 0,
+	Locations = "Halls of the Inquisition.",
+}
+
 monster.health = 90500
 monster.maxHealth = 90500
 monster.race = "fire"

@@ -1,0 +1,4 @@
+# mariadb canary: player_storage do Cmd Tester na faixa STORAGEVALUE_BESTIARYKILLCOUNT (61305000+race)
+# (a mesma chave que o bestiary E a bosstiary usam; gravado apos `say /save`)
+Cmd Tester	61305084	1816
+Cmd Tester	61305763	1

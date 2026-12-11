@@ -17,6 +17,19 @@ monster.events = {
 	"TheShattererDeath",
 }
 
+monster.raceId = 1165
+monster.Bestiary = {
+	class = "Demon",
+	race = BESTY_RACE_DEMON,
+	toKill = 5000,
+	FirstUnlock = 200,
+	SecondUnlock = 2000,
+	CharmsPoints = 100,
+	Stars = 5,
+	Occurrence = 0,
+	Locations = "Ferumbras' Ascension.",
+}
+
 monster.health = 220000
 monster.maxHealth = 220000
 monster.race = "fire"

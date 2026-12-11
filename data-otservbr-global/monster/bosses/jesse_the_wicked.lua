@@ -18,6 +18,19 @@ monster.bosstiary = {
 	bossRace = RARITY_NEMESIS,
 }
 
+monster.raceId = 763
+monster.Bestiary = {
+	class = "Human",
+	race = BESTY_RACE_HUMAN,
+	toKill = 500,
+	FirstUnlock = 25,
+	SecondUnlock = 250,
+	CharmsPoints = 15,
+	Stars = 2,
+	Occurrence = 0,
+	Locations = "Outlaw Camp.",
+}
+
 monster.health = 280
 monster.maxHealth = 280
 monster.race = "blood"
