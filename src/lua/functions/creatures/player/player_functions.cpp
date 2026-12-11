@@ -468,6 +468,7 @@ void PlayerFunctions::init(lua_State* L) {
 
 	Lua::registerMethod(L, "Player", "kv", PlayerFunctions::luaPlayerKV);
 	Lua::registerMethod(L, "Player", "getStoreInbox", PlayerFunctions::luaPlayerGetStoreInbox);
+	Lua::registerMethod(L, "Player", "addItemStoreInbox", PlayerFunctions::luaPlayerAddItemStoreInbox);
 
 	Lua::registerMethod(L, "Player", "hasAchievement", PlayerFunctions::luaPlayerHasAchievement);
 	Lua::registerMethod(L, "Player", "addAchievement", PlayerFunctions::luaPlayerAddAchievement);
@@ -5035,6 +5036,24 @@ int PlayerFunctions::luaPlayerGetStoreInbox(lua_State* L) {
 	} else {
 		Lua::pushBoolean(L, false);
 	}
+	return 1;
+}
+
+int PlayerFunctions::luaPlayerAddItemStoreInbox(lua_State* L) {
+	// player:addItemStoreInbox(itemId)
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	const uint32_t itemId = Lua::getNumber<uint32_t>(L, 2, 0);
+	if (itemId == 0) {
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	Lua::pushBoolean(L, g_game().addItemStoreInbox(player, itemId));
 	return 1;
 }
 

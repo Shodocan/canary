@@ -65,6 +65,18 @@ private:
 
 	static int luaGameReload(lua_State* L);
 
+	// sys32 (auditoria de sistemas): bindings que faltavam para market/imbuement/charms/houses.
+	static int luaGameMarketCreateOffer(lua_State* L);
+	static int luaGameMarketCancelOffer(lua_State* L);
+	static int luaGameMarketAcceptOffer(lua_State* L);
+	static int luaGameMarketBrowse(lua_State* L);
+	static int luaGameMarketBrowseOwn(lua_State* L);
+	static int luaGameMarketExpireOffers(lua_State* L);
+	static int luaGameApplyImbuement(lua_State* L);
+	static int luaGameClearImbuement(lua_State* L);
+	static int luaGameBuyCharmRune(lua_State* L);
+	static int luaGamePayHouses(lua_State* L);
+
 	static int luaGameGetOfflinePlayer(lua_State* L);
 	static int luaGameGetNormalizedPlayerName(lua_State* L);
 	static int luaGameGetNormalizedGuildName(lua_State* L);

@@ -20,6 +20,8 @@
 #include "game/scheduling/dispatcher.hpp"
 #include "io/io_bosstiary.hpp"
 #include "io/iobestiary.hpp"
+#include "io/iomarket.hpp"
+#include "map/map_definitions.hpp"
 #include "items/item.hpp"
 #include "lua/callbacks/events_callbacks.hpp"
 #include "lua/creature/events.hpp"
@@ -89,6 +91,18 @@ void GameFunctions::init(lua_State* L) {
 	Lua::registerMethod(L, "Game", "getOfflinePlayer", GameFunctions::luaGameGetOfflinePlayer);
 	Lua::registerMethod(L, "Game", "getNormalizedPlayerName", GameFunctions::luaGameGetNormalizedPlayerName);
 	Lua::registerMethod(L, "Game", "getNormalizedGuildName", GameFunctions::luaGameGetNormalizedGuildName);
+
+	// sys32
+	Lua::registerMethod(L, "Game", "marketCreateOffer", GameFunctions::luaGameMarketCreateOffer);
+	Lua::registerMethod(L, "Game", "marketCancelOffer", GameFunctions::luaGameMarketCancelOffer);
+	Lua::registerMethod(L, "Game", "marketAcceptOffer", GameFunctions::luaGameMarketAcceptOffer);
+	Lua::registerMethod(L, "Game", "marketBrowse", GameFunctions::luaGameMarketBrowse);
+	Lua::registerMethod(L, "Game", "marketBrowseOwn", GameFunctions::luaGameMarketBrowseOwn);
+	Lua::registerMethod(L, "Game", "marketExpireOffers", GameFunctions::luaGameMarketExpireOffers);
+	Lua::registerMethod(L, "Game", "applyImbuement", GameFunctions::luaGameApplyImbuement);
+	Lua::registerMethod(L, "Game", "clearImbuement", GameFunctions::luaGameClearImbuement);
+	Lua::registerMethod(L, "Game", "buyCharmRune", GameFunctions::luaGameBuyCharmRune);
+	Lua::registerMethod(L, "Game", "payHouses", GameFunctions::luaGamePayHouses);
 
 	Lua::registerMethod(L, "Game", "addInfluencedMonster", GameFunctions::luaGameAddInfluencedMonster);
 	Lua::registerMethod(L, "Game", "removeInfluencedMonster", GameFunctions::luaGameRemoveInfluencedMonster);
@@ -840,8 +854,162 @@ int GameFunctions::luaGameGetOfflinePlayer(lua_State* L) {
 	return 1;
 }
 
+// sys32: bindings usados pela auditoria de sistemas (market/imbuement/charms/houses).
+// Todas recebem o Player como primeiro argumento e devolvem boolean.
+int GameFunctions::luaGameMarketCreateOffer(lua_State* L) {
+	// Game.marketCreateOffer(player, type, itemId, amount, price[, tier = 0[, anonymous = false]])
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	const uint8_t type = Lua::getNumber<uint8_t>(L, 2, 0);
+	const uint16_t itemId = Lua::getNumber<uint16_t>(L, 3, 0);
+	const uint16_t amount = Lua::getNumber<uint16_t>(L, 4, 1);
+	const uint64_t price = Lua::getNumber<uint64_t>(L, 5, 0);
+	const uint8_t tier = Lua::getNumber<uint8_t>(L, 6, 0);
+	const bool anonymous = Lua::getBoolean(L, 7, false);
+
+	g_game().playerCreateMarketOffer(player->getID(), type, itemId, amount, price, tier, anonymous);
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int GameFunctions::luaGameMarketCancelOffer(lua_State* L) {
+	// Game.marketCancelOffer(player, timestamp, counter)
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	const uint32_t timestamp = Lua::getNumber<uint32_t>(L, 2, 0);
+	const uint16_t counter = Lua::getNumber<uint16_t>(L, 3, 0);
+
+	g_game().playerCancelMarketOffer(player->getID(), timestamp, counter);
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int GameFunctions::luaGameMarketAcceptOffer(lua_State* L) {
+	// Game.marketAcceptOffer(player, timestamp, counter, amount)
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	const uint32_t timestamp = Lua::getNumber<uint32_t>(L, 2, 0);
+	const uint16_t counter = Lua::getNumber<uint16_t>(L, 3, 0);
+	const uint16_t amount = Lua::getNumber<uint16_t>(L, 4, 1);
+
+	g_game().playerAcceptMarketOffer(player->getID(), timestamp, counter, amount);
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int GameFunctions::luaGameMarketBrowse(lua_State* L) {
+	// Game.marketBrowse(player, itemId[, tier = 0])
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	const uint16_t itemId = Lua::getNumber<uint16_t>(L, 2, 0);
+	const uint8_t tier = Lua::getNumber<uint8_t>(L, 3, 0);
+
+	g_game().playerBrowseMarket(player->getID(), itemId, tier);
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int GameFunctions::luaGameMarketBrowseOwn(lua_State* L) {
+	// Game.marketBrowseOwn(player)
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	g_game().playerBrowseMarketOwnOffers(player->getID());
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int GameFunctions::luaGameMarketExpireOffers(lua_State* L) {
+	// Game.marketExpireOffers() -- forca a varredura de ofertas vencidas (IOMarket).
+	IOMarket::checkExpiredOffers();
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int GameFunctions::luaGameApplyImbuement(lua_State* L) {
+	// Game.applyImbuement(player, imbuementId, slot) -- mesmo caminho do shrine.
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	const uint16_t imbuementId = Lua::getNumber<uint16_t>(L, 2, 0);
+	const uint8_t slot = Lua::getNumber<uint8_t>(L, 3, 0);
+
+	g_game().playerApplyImbuement(player->getID(), imbuementId, slot);
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int GameFunctions::luaGameClearImbuement(lua_State* L) {
+	// Game.clearImbuement(player, slot)
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	const uint8_t slot = Lua::getNumber<uint8_t>(L, 2, 0);
+
+	g_game().playerClearImbuement(player->getID(), slot);
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int GameFunctions::luaGameBuyCharmRune(lua_State* L) {
+	// Game.buyCharmRune(player, action, charmId, raceId) -- mesmo caminho do pacote 0xD4.
+	const auto &player = Lua::getUserdataShared<Player>(L, 1, "Player");
+	if (!player) {
+		Lua::reportErrorFunc(Lua::getErrorDesc(LUA_ERROR_PLAYER_NOT_FOUND));
+		Lua::pushBoolean(L, false);
+		return 1;
+	}
+
+	const uint8_t action = Lua::getNumber<uint8_t>(L, 2, 0);
+	const auto charmId = static_cast<charmRune_t>(Lua::getNumber<int8_t>(L, 3, 0));
+	const uint16_t raceId = Lua::getNumber<uint16_t>(L, 4, 0);
+
+	g_iobestiary().sendBuyCharmRune(player, action, charmId, raceId);
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
+int GameFunctions::luaGamePayHouses(lua_State* L) {
+	// Game.payHouses(period) -- RENTPERIOD_* (0 = daily no boot, etc)
+	const uint8_t period = Lua::getNumber<uint8_t>(L, 1, 0);
+	g_game().map.houses.payHouses(static_cast<RentPeriod_t>(period));
+	Lua::pushBoolean(L, true);
+	return 1;
+}
+
 int GameFunctions::luaGameGetNormalizedPlayerName(lua_State* L) {
-	// Game.getNormalizedPlayerName(name[, isNewName = false])
 	const auto name = Lua::getString(L, 1);
 	const auto isNewName = Lua::getBoolean(L, 2, false);
 	const auto &player = g_game().getPlayerByName(name, true, isNewName);
