@@ -356,7 +356,7 @@ arquivos-chave inalterados. Ou seja, `restart` também não toca no estado.
 | `core` (core dump ~1,6 GB) | Vai no bind-mount, **não** entra no backup. |
 | Arquivos que agentes alterem FORA de `/canary` e de `/usr/bin/canary` | **Não coberto.** Ex.: libs em `/usr/lib` (hoje o `ldd` do binário não aponta faltantes), `/etc`, `/root`. |
 | Recreate do container `db` | O volume sobrevive, mas o recreate do `db` é outro assunto (não testado aqui). |
-| Falha de disco da VM | Host dir e volumes estão no MESMO `/dev/sda2`; não é uma segunda cópia. A proteção contra isso continua sendo o `backup-custom.sh` (tarball com manifesto sha256/md5) — copie os `.tar.gz` para fora da VM periodicamente. |
+| Falha de disco da VM | Host dir e volumes estão no MESMO `/dev/sda2`; não é uma segunda cópia. A proteção é o `backup-custom.sh` (tar.gz com manifesto sha256/md5) **mais** a cópia off-site com timer de pull e drill de restore de `docs/reference/offsite-backup.md` (task-55). |
 | Attach/mount do host indisponível (ex.: NFS) | O bind aponta para um caminho local da VM; não há NFS envolvido. |
 | `/reload` | Continua valendo a regra: usar `save-restart.sh`, não `/reload` (a VM tem pouca CPU e o `/reload` congela). |
 
