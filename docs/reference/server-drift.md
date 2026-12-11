@@ -13,7 +13,7 @@ vive na camada gravável do container e morre num `docker rm`.
 
 | Classe | Qtd | Ação |
 |---|---|---|
-| (a) custom intencional só no container (ou só no working tree do repo) | **112** | versionado no commit `fb4068a38` |
+| (a) custom intencional só no container (ou só no working tree do repo) | **112** | versionado (commits `634af7482` + `fb4068a38`) |
 | (b) divergência acidental / skew de versão (container congelado na imagem) | **24** | sem ação: repo já tem a versão do commit base |
 | (c) backup/`.disabled` não carregado | **25** | sem ação: não é carregado pelo servidor (`data/**`) ou fica fora dele (`/canary` raiz) |
 
