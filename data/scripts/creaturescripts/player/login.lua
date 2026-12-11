@@ -25,7 +25,7 @@ function playerLoginGlobal.onLogin(player)
 	local vocation = player:getVocation()
 	local promotion = vocation:getPromotion()
 	if player:isPremium() then
-		local hasPromotion = player:kv():get("promoted")
+		local okKv, hasPromotion = pcall(function() return player:kv():get("promoted") end) ; if not okKv then hasPromotion = false end
 		if not player:isPromoted() and hasPromotion then
 			player:setVocation(promotion)
 		end
@@ -65,7 +65,7 @@ function playerLoginGlobal.onLogin(player)
 	end
 
 	-- Send Recruiter Outfit
-	local resultId = db.storeQuery("SELECT `recruiter` FROM `accounts` WHERE `id`= " .. Game.getPlayerAccountId(getPlayerName(player)))
+	local resultId = db.storeQuery("SELECT `recruiter` FROM `accounts` WHERE `id`= " .. player:getAccountId())
 	if resultId then
 		local recruiterStatus = Result.getNumber(resultId, "recruiter")
 		local sex = player:getSex()
@@ -104,7 +104,7 @@ function playerLoginGlobal.onLogin(player)
 	-- Updates the player's VIP status and executes corresponding actions if applicable.
 	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
 		local isCurrentlyVip = player:isVip()
-		local hadVipStatus = player:kv():scoped("account"):get("vip-system") or false
+		local okVipKv, hadVipStatus = pcall(function() return player:kv():scoped("account"):get("vip-system") end) ; if not okVipKv then hadVipStatus = false end
 
 		if hadVipStatus ~= isCurrentlyVip then
 			if hadVipStatus then

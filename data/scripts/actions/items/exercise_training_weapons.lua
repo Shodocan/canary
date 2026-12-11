@@ -1,4 +1,5 @@
-local exhaustionTime = 10
+local exhaustionTime = 2 -- [custom] 10/5: cooldown de reuso do dummy tambem 5x menor
+local exerciseSpeedMultiplier = 5 -- [custom] acelera o tick de treino 5x (cargas/min); ganho por carga inalterado
 
 local exerciseWeaponsTable = {
 	-- MELE
@@ -138,7 +139,7 @@ local function exerciseTrainingEvent(playerId, tilePosition, weaponId, dummyId)
 	end
 
 	local vocation = player:getVocation()
-	_G.OnExerciseTraining[playerId].event = addEvent(exerciseTrainingEvent, (vocation:getBaseAttackSpeed() / configManager.getFloat(configKeys.RATE_EXERCISE_TRAINING_SPEED)) * eventSpeedMultiplier, playerId, tilePosition, weaponId, dummyId)
+	_G.OnExerciseTraining[playerId].event = addEvent(exerciseTrainingEvent, ((vocation:getBaseAttackSpeed() / configManager.getFloat(configKeys.RATE_EXERCISE_TRAINING_SPEED)) * eventSpeedMultiplier) / exerciseSpeedMultiplier, playerId, tilePosition, weaponId, dummyId)
 	return true
 end
 

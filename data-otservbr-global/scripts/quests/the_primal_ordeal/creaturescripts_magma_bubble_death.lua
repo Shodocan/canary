@@ -21,6 +21,9 @@ function magmaBubbleDeath.onDeath(creature, corpse, killer, mostDamage, unjustif
 			if player:getStorageValue(Storage.Quest.U12_90.PrimalOrdeal.Bosses.MagmaBubbleKilled) < 1 then
 				player:setStorageValue(Storage.Quest.U12_90.PrimalOrdeal.Bosses.MagmaBubbleKilled, 1) -- Access to The primal menace boss fight
 			end
+			if PrimalOrdeal and PrimalOrdeal.completeObjective then
+				PrimalOrdeal.completeObjective(player, "Magmageddon", "The Magma Bubble is defeated. Report back to Gnominer.")
+			end
 		end
 	end
 end

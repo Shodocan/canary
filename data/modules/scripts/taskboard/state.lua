@@ -125,7 +125,7 @@ return function(api)
 			raceId = raceId,
 			required = integer(read(taskScope, "required", 0), 0, 0xFFFF),
 			experience = integer(read(taskScope, "experience", 0), 0, 0xFFFFFFFF),
-			bountyPoints = integer(read(taskScope, "bounty-points", 0), 0, 0xFF),
+			bountyPoints = integer(read(taskScope, "bounty-points", 0), 0, 0xFFFFFFFF),
 			current = integer(read(taskScope, "current", 0), 0, 0xFFFF),
 			state = integer(read(taskScope, "state", api.taskState.notSelected), api.taskState.notSelected, api.taskState.completed),
 			marker = integer(read(taskScope, "marker", api.taskKind.normal), api.taskKind.normal, api.taskKind.gold),
@@ -157,7 +157,7 @@ return function(api)
 					raceId = raceId,
 					required = required,
 					experience = integer(task.experience, 0, 0xFFFFFFFF),
-					bountyPoints = integer(task.bountyPoints, 0, 0xFF),
+					bountyPoints = integer(task.bountyPoints, 0, 0xFFFFFFFF),
 					current = current,
 					state = taskState,
 					marker = integer(task.marker, api.taskKind.normal, api.taskKind.gold),
@@ -406,7 +406,7 @@ return function(api)
 		taskScope:set("race-id", api.clampU16(task.raceId))
 		taskScope:set("required", api.clampU16(task.required))
 		taskScope:set("experience", api.clampU32(task.experience))
-		taskScope:set("bounty-points", api.clampByte(task.bountyPoints))
+		taskScope:set("bounty-points", api.clampU32(task.bountyPoints))
 		taskScope:set("current", api.clampU16(task.current))
 		taskScope:set("state", api.clampByte(task.state))
 		taskScope:set("marker", api.clampByte(task.marker))

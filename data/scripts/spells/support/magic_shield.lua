@@ -1,3 +1,4 @@
+-- Customizacao task-9: duracao do buff x10
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_MAGIC_BLUE)
 combat:setParameter(COMBAT_PARAM_AGGRESSIVE, 0)
@@ -6,7 +7,7 @@ local spell = Spell("instant")
 
 function spell.onCastSpell(creature, var)
 	local condition = Condition(CONDITION_MANASHIELD)
-	condition:setParameter(CONDITION_PARAM_TICKS, 180000)
+	condition:setParameter(CONDITION_PARAM_TICKS, 1800000)
 	local player = creature:getPlayer()
 	local grade = player:upgradeSpellsWOD("Magic Shield")
 	local shield = 300 + 7.6 * player:getLevel() + 7 * player:getMagicLevel()

@@ -25,6 +25,15 @@ monster.corpse = 33973
 monster.speed = 130
 monster.manaCost = 0
 
+-- CUSTOM (11/12/2026): evento do fim da luta pelo lado BOM.  Com a sala so' com o
+-- Drume (action-drume.lua, config.onlyDrume), nada mais limpa a sala/tira o
+-- player depois da luta; o evento esta' registrado no action-drume.lua.
+-- O Drume mantem os adds DELE (monster.summon abaixo, 1 Falcon por vez) - sao
+-- parte do kit do boss; para a sala 100% so' com ele, esvazie monster.summon.
+monster.events = {
+	"DrumeSkirmishDeath",
+}
+
 monster.faction = FACTION_LIONUSURPERS
 monster.enemyFactions = { FACTION_LION, FACTION_PLAYER }
 

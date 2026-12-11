@@ -80,4 +80,4 @@ function offlineTraining.onLogin(player)
 	return true
 end
 
-offlineTraining:register()
+-- offlineTraining:register()

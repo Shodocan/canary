@@ -1,3 +1,4 @@
+-- Customizacao task-9: duracao do buff x10
 local function targetFunction(creature, target)
 	local player = creature:getPlayer()
 
@@ -17,7 +18,7 @@ local function targetFunction(creature, target)
 	end
 
 	local condition = Condition(CONDITION_ATTRIBUTES)
-	condition:setParameter(CONDITION_PARAM_TICKS, 16000)
+	condition:setParameter(CONDITION_PARAM_TICKS, 160000)
 	condition:setParameter(CONDITION_PARAM_BUFF_DAMAGEDEALT, buff)
 
 	local gradeBuff = 0

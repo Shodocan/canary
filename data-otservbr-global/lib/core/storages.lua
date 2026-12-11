@@ -2934,6 +2934,27 @@ Storage = {
 		U12_90 = { -- update 12.90 - Reserved Storages 47851 - 47900
 			PrimalOrdeal = {
 				QuestLine = 47851,
+				Missions = {
+					Enlist = 47856,
+					FairyTrails = 47857,
+					RaidersLostFlame = 47858,
+					NotCatchingFire = 47859,
+					HeatOfTheFight = 47860,
+					SnakesOnAPlain = 47861,
+					ResonatingTheStone = 47862,
+					Magmageddon = 47863,
+					PrimalMenace = 47864,
+				},
+				Progress = {
+					FairiesPaid = 47865,
+					Fairies = { 47873, 47874, 47875, 47876, 47877, 47878, 47879 },
+					MossCharges = 47866,
+					MossCarrying = 47867,
+					HeatCharges = 47868,
+					HeatCrystals = 47869,
+					ResonanceCharge = 47870,
+					ResonanceCarrying = 47871,
+				},
 				Bosses = {
 					MagmaBubbleKilled = 47853,
 					ThePrimalMenaceKilled = 47855,

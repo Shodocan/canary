@@ -43111,9 +43111,7 @@
 	<monster centerx="32474" centery="32506" centerz="7" radius="1">
 		<monster name="Usurper Knight" x="0" y="0" z="7" spawntime="60" />
 	</monster>
-	<monster centerx="32433" centery="32507" centerz="7" radius="1">
-		<monster name="Usurper Knight" x="0" y="0" z="7" spawntime="60" />
-	</monster>
+<!-- CUSTOM Drume 11/12/2026: spawn de Usurper Knight removido (caia DENTRO do range do skirmish da action-drume.lua) para a sala ficar so com o Drume -->
 	<monster centerx="33130" centery="32507" centerz="7" radius="2">
 		<monster name="Hyaena" x="2" y="2" z="7" spawntime="90" />
 	</monster>

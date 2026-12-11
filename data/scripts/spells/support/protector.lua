@@ -1,10 +1,11 @@
+-- Customizacao task-9: duracao do buff x10
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_MAGIC_GREEN)
 combat:setParameter(COMBAT_PARAM_AGGRESSIVE, false)
 
 local skill = Condition(CONDITION_ATTRIBUTES)
 skill:setParameter(CONDITION_PARAM_SUBID, AttrSubId_BloodRageProtector)
-skill:setParameter(CONDITION_PARAM_TICKS, 13000)
+skill:setParameter(CONDITION_PARAM_TICKS, 130000)
 skill:setParameter(CONDITION_PARAM_SKILL_SHIELDPERCENT, 220)
 skill:setParameter(CONDITION_PARAM_BUFF_DAMAGEDEALT, 65)
 skill:setParameter(CONDITION_PARAM_BUFF_DAMAGERECEIVED, 85)

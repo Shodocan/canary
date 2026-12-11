@@ -28,6 +28,8 @@ npcConfig.speechBubble = SPEECHBUBBLE_TRADE
 local tomes = Storage.Quest.U8_54.TheNewFrontier.TomeofKnowledge
 npcConfig.shop = {
 	{ name = "backpack", clientId = 2854, buy = 20 },
+	-- Customizacao (servidor solo): mochila de 100 slots (item 53074, items.xml)
+	{ itemName = "backpack of 100 slots", clientId = 53074, buy = 500000, sell = 250000 },
 	{ name = "bag", clientId = 2853, buy = 5 },
 	{ name = "basket", clientId = 2855, buy = 6 },
 	{ name = "blue quiver", clientId = 35848, buy = 400 },
