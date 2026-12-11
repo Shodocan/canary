@@ -684,6 +684,36 @@ return function(api)
 		return changed
 	end
 
+	-- CUSTOM (2026-12-11): 29 monstros do datapack NAO tem entrada no bestiary
+	-- (BestiaryStars = 0: bosses de PoI, Feroxa, The Shatterer, Kalyassa, Sir
+	-- Nictros, ...).  `player:isMonsterBestiaryUnlocked(raceId)` para eles NAO
+	-- lanca excecao: ele chama Lua::reportErrorFunc("Monster race id not
+	-- exists") e devolve false — o que imprimia um erro de Lua (com traceback)
+	-- no console a CADA kill desses monstros.  Como o onKill do Task Board roda
+	-- essa consulta em todo kill, o log enchia.  Um cache de
+	-- Game.getBestiaryList() (745 race ids) evita a consulta inutil e o ruido,
+	-- SEM mudar o resultado: o guard cai no mesmo bestiaryUnlocked = false.
+	local bestiaryRaceIds
+	local function raceHasBestiary(raceId)
+		if bestiaryRaceIds == nil then
+			bestiaryRaceIds = {}
+			local runtimeGame = rawget(_G, "Game")
+			local list = runtimeGame and type(runtimeGame.getBestiaryList) == "function" and runtimeGame.getBestiaryList() or {}
+			for _, id in ipairs(list) do
+				local numericId = tonumber(id)
+				if numericId then
+					bestiaryRaceIds[numericId] = true
+				end
+			end
+			api.diagnostics.trace("bestiary", "cache de bestiary com {} race ids", (function()
+				local count = 0
+				for _ in pairs(bestiaryRaceIds) do count = count + 1 end
+				return count
+			end)())
+		end
+		return bestiaryRaceIds[tonumber(raceId) or 0] == true
+	end
+
 	function rules.onMonsterKilled(player, raceId, monster)
 		if not api.isEnabled() or not player or tonumber(raceId) == nil or not api.isTaskboardEligible(player) then
 			return
@@ -692,7 +722,7 @@ return function(api)
 		local state = api.state.ensure(player, false)
 		local activeTask = state.bounty.tasks[1]
 		local bestiaryUnlocked = false
-		if type(player.isMonsterBestiaryUnlocked) == "function" then
+		if type(player.isMonsterBestiaryUnlocked) == "function" and raceHasBestiary(raceId) then
 			local checked, unlocked = pcall(player.isMonsterBestiaryUnlocked, player, tonumber(raceId))
 			bestiaryUnlocked = checked and unlocked == true
 		end
