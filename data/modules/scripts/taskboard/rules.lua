@@ -5,6 +5,35 @@ return function(api)
 	local pendingFinalLootBonuses = {}
 	api.rules = rules
 
+	-- CUSTOM (2026-12-05): kills creditadas por monstro morto nas tasks
+	-- (settings.killProgressMultiplier, default 20). Toda soma continua com
+	-- math.min(task.required, ...), entao o progresso nunca passa do total.
+	local function killProgressAmount()
+		if type(api.killProgressAmount) == "function" then
+			return api.killProgressAmount()
+		end
+		return 1
+	end
+
+	-- CUSTOM (2026-12-07): REWARDS x20 (settings.rewardMultiplier).
+	-- Tudo que a task PAGA passa por aqui: xp da bounty, xp semanal, bounty
+	-- points creditados e (via config.weekly.*) task points e soulseals.
+	local function rewardAmount(value)
+		if type(api.rewardAmount) == "function" then
+			return api.rewardAmount(value)
+		end
+		return value
+	end
+
+	-- CUSTOM (2026-12-07): avisa o watcher das HUNTING TASKS nativas
+	-- (data/scripts/globalevents/custom_huntingtask_reward.lua) que estes task
+	-- points NAO vieram de uma hunting task, para ele nao multiplicar de novo.
+	local function markExternalTaskPoints(player, amount)
+		if type(api.markExternalTaskPoints) == "function" then
+			api.markExternalTaskPoints(player, amount)
+		end
+	end
+
 	local function randomBetween(minimum, maximum)
 		minimum = math.floor(api.toFiniteNumber(minimum, 0))
 		maximum = math.max(minimum, math.floor(api.toFiniteNumber(maximum, minimum)))
@@ -300,7 +329,8 @@ return function(api)
 		if not itemTask and settings.weeklyKillCap > 0 then
 			experience = math.min(experience, settings.weeklyKillCap)
 		end
-		return api.clampU32(experience)
+		-- CUSTOM (2026-12-07): xp semanal x20 (display no window + pagamento).
+		return api.clampU32(rewardAmount(experience))
 	end
 
 	local function refreshWeeklyExperience(player, state)
@@ -327,7 +357,8 @@ return function(api)
 			table.insert(state.bounty.tasks, {
 				raceId = entry.raceId,
 				required = required,
-				experience = api.clampU32(math.floor(settings.experienceFactor * required) * multiplier),
+				-- CUSTOM (2026-12-07): xp da bounty x20 (mostrado no card e pago no claim).
+				experience = api.clampU32(rewardAmount(math.floor(settings.experienceFactor * required) * multiplier)),
 				bountyPoints = api.clampByte(settings.points * multiplier),
 				current = 0,
 				state = api.taskState.notSelected,
@@ -533,6 +564,9 @@ return function(api)
 	function rules.finalizeWeekly(player, state)
 		local points = rules.getWeeklyRewardPoints(state)
 		if points > 0 and player and type(player.addTaskHuntingPoints) == "function" then
+			-- CUSTOM (2026-12-07): estes pontos nao vem de hunting task; marca
+			-- para o watcher das hunting tasks nao multiplicar de novo.
+			markExternalTaskPoints(player, points)
 			player:addTaskHuntingPoints(points)
 		end
 		state.general.soulseals = math.max(0, (tonumber(state.general.soulseals) or 0) + (tonumber(state.weekly.soulseals) or 0))
@@ -563,11 +597,13 @@ return function(api)
 		end
 		refreshWeeklyExperience(player, state)
 
+		-- CUSTOM (2026-12-05): cada kill vale killProgressAmount() (x20).
+		local progressAmount = killProgressAmount()
 		local changed = false
 		local iconsChanged = false
 		local any = state.weekly.anyCreature
 		if not any.completed then
-			any.current = math.min(any.required, (any.current or 0) + 1)
+			any.current = math.min(any.required, (any.current or 0) + progressAmount)
 			changed = true
 			if any.current >= any.required and any.required > 0 then
 				any.completed = true
@@ -580,7 +616,7 @@ return function(api)
 
 		for _, task in ipairs(state.weekly.kills) do
 			if not task.completed and task.raceId == raceId then
-				task.current = math.min(task.required, (task.current or 0) + 1)
+				task.current = math.min(task.required, (task.current or 0) + progressAmount)
 				changed = true
 				if task.current >= task.required and task.required > 0 then
 					if completeWeeklyTask(player, state, task, state.weekly.killExperience) then
@@ -599,7 +635,8 @@ return function(api)
 		if not task or task.state ~= api.taskState.selected or task.raceId ~= raceId or task.current >= task.required then
 			return false, false
 		end
-		task.current = math.min(task.required, task.current + 1)
+		-- CUSTOM (2026-12-05): a kill vale killProgressAmount() (x20), e nao 1.
+		task.current = math.min(task.required, task.current + killProgressAmount())
 		local iconsChanged = false
 		if task.current >= task.required then
 			task.state = api.taskState.completed
@@ -664,7 +701,10 @@ return function(api)
 				end
 			end
 		end
-		if activeTask and activeTask.state == api.taskState.selected and activeTask.raceId == tonumber(raceId) and activeTask.current < activeTask.required and activeTask.current + 1 >= activeTask.required then
+		-- CUSTOM (2026-12-05): a "kill final" agora e a que atinge o total com o
+		-- incremento x20 (killProgressAmount), para o bonus de loot da ultima
+		-- kill continuar valendo no mesmo kill que fecha a task.
+		if activeTask and activeTask.state == api.taskState.selected and activeTask.raceId == tonumber(raceId) and activeTask.current < activeTask.required and activeTask.current + killProgressAmount() >= activeTask.required then
 			preserveFinalLootBonus(player, monster, raceId, state)
 		end
 		local bountyChanged, bountyIconsChanged = rules.updateBountyOnKill(player, state, tonumber(raceId))
@@ -701,7 +741,10 @@ return function(api)
 			return false
 		end
 		addExperience(player, state, task.experience)
-		state.general.bountyPoints = math.max(0, (state.general.bountyPoints or 0) + task.bountyPoints)
+		-- CUSTOM (2026-12-07): bounty points creditados x20. O campo do card no
+		-- cliente e 1 byte (wire.lua addByte(task.bountyPoints)), entao o DISPLAY
+		-- continua o valor base; o credito e multiplicado aqui.
+		state.general.bountyPoints = math.max(0, (state.general.bountyPoints or 0) + rewardAmount(task.bountyPoints))
 		state.bounty.dailyRerolls = math.min(api.config.bounty.maxDailyRerolls, (state.bounty.dailyRerolls or 0) + 1)
 		rules.generateBounty(player, state)
 		return true
@@ -889,6 +932,9 @@ return function(api)
 
 	local function changeTaskPoints(player, amount)
 		if amount > 0 and type(player.addTaskHuntingPoints) == "function" then
+			-- CUSTOM (2026-12-07): ganho de pontos que nao e hunting task
+			-- (compra/reembolso da shop do Task Board) -> nao multiplicar no watcher.
+			markExternalTaskPoints(player, amount)
 			local result = player:addTaskHuntingPoints(amount)
 			return result ~= nil and result ~= false
 		end

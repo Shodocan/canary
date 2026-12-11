@@ -322,6 +322,9 @@ local function parseBuyStoreOffer(playerId, msg)
 			GameStore.processInstantRewardAccess(player, offer.count)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_CHARMS then
 			GameStore.processCharmsPurchase(player)
+		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_CHARM_POINTS then
+			-- CUSTOM (2026-12-07): compra de charm points (Game Store -> Solo Charm Points).
+			GameStore.processCharmPointsPurchase(player, offer)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_BLESSINGS then
 			GameStore.processSingleBlessingPurchase(player, offer.blessid, offer.count)
 		elseif offer.type == GameStore.OfferTypes.OFFER_TYPE_ALLBLESSINGS then

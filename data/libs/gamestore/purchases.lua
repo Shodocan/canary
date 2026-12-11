@@ -70,6 +70,19 @@ local function processCharmsPurchase(player)
 	player:charmExpansion(true)
 end
 
+-- CUSTOM (2026-12-07): entrega de CHARM POINTS comprados na Game Store.
+-- `offer.count` = quantidade de charm points da oferta (100/500/2000).
+-- player:addCharmPoints() -> IOBestiary::addCharmPoints(): soma em charmPoints
+-- E em maxCharmPoints (mesma semantica do Bestiary), entao os pontos ficam
+-- disponiveis para desbloquear charm runes. O binding Lua converte para
+-- uint16_t (max 65535 por compra), muito acima das nossas ofertas.
+local function processCharmPointsPurchase(player, offer)
+	local amount = math.max(1, math.floor(tonumber(offer.count) or 1))
+	player:addCharmPoints(amount)
+	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You have received %d charm points.", amount))
+end
+
 local function processPremiumPurchase(player, offerId)
 	player:addPremiumDays(offerId - 3000)
 	if configManager.getBoolean(configKeys.VIP_SYSTEM_ENABLED) then
@@ -475,6 +488,7 @@ purchases.processSingleBlessingPurchase = processSingleBlessingPurchase
 purchases.processAllBlessingsPurchase = processAllBlessingsPurchase
 purchases.processInstantRewardAccess = processInstantRewardAccess
 purchases.processCharmsPurchase = processCharmsPurchase
+purchases.processCharmPointsPurchase = processCharmPointsPurchase
 purchases.processPremiumPurchase = processPremiumPurchase
 purchases.processStackablePurchase = processStackablePurchase
 purchases.processHouseRelatedPurchase = processHouseRelatedPurchase
