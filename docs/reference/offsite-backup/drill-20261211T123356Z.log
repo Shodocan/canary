@@ -1,0 +1,39 @@
+== restore drill A PARTIR DA COPIA OFF-SITE — 2026-12-11T12:33:56Z
+   host de origem: walisson-workstation   copia: /games/tibia-backups
+   artefato: /games/tibia-backups/archives/custom-20261211T121935Z-pre-bindmount.tar.gz
+   (a VM/original nao e lido para extrair; so para cross-check no fim)
+
+-- 1) sha256 do arquivo contra o sidecar puxado da VM
+custom-20261211T121935Z-pre-bindmount.tar.gz: OK
+   sha256 local: 42141ee8ab1c42f5e1cbe797a0ec69bd59283a30d2e0cf2d3989f408545fb50e
+   sha256 registrado na verificacao do pull: 42141ee8ab1c42f5e1cbe797a0ec69bd59283a30d2e0cf2d3989f408545fb50e
+
+-- 2) extraindo o payload completo para /tmp/tibia-offsite-drill.KNeZw5
+   arquivos extraidos do payload: 7036 (manifesto: 7036)
+
+-- 3) sha256 de CADA arquivo extraido contra _meta/MANIFEST.tsv
+   verificados: 7036, divergencias: 0
+
+-- 4) md5 de CADA arquivo (manifest.md5, o mesmo que o restore usa) + nome
+   md5: todos os 7036 conferem
+   sha256: todos os 7036 conferem
+
+-- 5) arquivos-chave (md5 do manifesto DESTA copia off-site)
+   canary/config.lua                                                      md5=21940b5123d0b418d503f64a36abfc8a sha256=cf87b30147201f9f… bytes=28620
+   canary/data-otservbr-global/world/otservbr.otbm                        md5=7e4bc9551f905061593d3a63f54713c8 sha256=a80de1dda6a9aca3… bytes=184776037
+   canary/data-otservbr-global/scripts/quests/quest_aids_compat.lua       md5=42f82d2ea257df8ace6e77845f5e5e63 sha256=24d7536d2a7ee31a… bytes=17631
+   canary/data-otservbr-global/world/otservbr-monster.xml                 md5=f3f39be8472d1a5089b96216d4882893 sha256=0aa55084488237c6… bytes=9671903
+   canary/start.sh                                                        md5=bc0a0b418f788ec233aa367d09eb0b33 sha256=032f9a9172bb4154… bytes=7607
+
+-- 6) binario custom (NAO vem no tar: /usr/bin/canary fica no bind-mount)
+   canary-427f3f1307dd sha256=427f3f1307ddf20fba5c592c5666e38c649c30468058ea344b6ea95c34e25017  igual-ao-binario-vivo-da-VM=SIM
+
+-- 7) cross-check dos arquivos-chave contra o ORIGINAL (container vivo)
+   config.lua                                                             off-site=21940b5123d0b418d503f64a36abfc8a vivo=21940b5123d0b418d503f64a36abfc8a IGUAL
+   data-otservbr-global/world/otservbr.otbm                               off-site=7e4bc9551f905061593d3a63f54713c8 vivo=7e4bc9551f905061593d3a63f54713c8 IGUAL
+   data-otservbr-global/scripts/quests/quest_aids_compat.lua              off-site=42f82d2ea257df8ace6e77845f5e5e63 vivo=95229ae9c1eafd06334a26bd2a8c0ca6 DIVERGE
+   data-otservbr-global/world/otservbr-monster.xml                        off-site=f3f39be8472d1a5089b96216d4882893 vivo=f3f39be8472d1a5089b96216d4882893 IGUAL
+
+== DRILL OK — integridade da copia off-site confirmada por sha256 md5
+   (extraido de /games/tibia-backups/archives/custom-20261211T121935Z-pre-bindmount.tar.gz, nao do original)
+   diretorio extraido: /tmp/tibia-offsite-drill.KNeZw5
