@@ -127,8 +127,19 @@ buff que "não foi aplicado": não existe no datapack.
   3 players, e o último estado durável ficou sendo o save de 06:14:25Z. Preferir
   `docker stop -t 90` + `start` (save com folga) a `/reload`.
 
-## 6. Validação
+## 6. Validação e publicação
 
-- 11/12 06:3xZ: `player_rewards` de 187 recebeu 43854/43855 após o save seguinte (ver
-  histórico do commit) — confirma que reward com id em ms persiste.
-- Log de boot sem erro de Lua para o arquivo; sintaxe validada com `luac -p`.
+Prova de que o caminho em ms persiste (antes do fix, o mesmo caminho em segundos não
+persistia): 11/12 06:28Z, após `/save`, `player_rewards` de 187 ganhou
+`sid 1364 → itemtype 43854 x11` e `sid 1365 → itemtype 43855 x7` (as linhas creditadas na
+§5). Antes: 22 drops e **0** linhas.
+
+- Sintaxe validada com `luac -p`; boot de 11/12 06:27Z sem erro de Lua para o arquivo.
+- Após o boot não houve novo drop `[rotten-hearts]` até o fechamento deste doc (o player
+  relogou 06:27:42Z); o código do fix usa exatamente o mesmo par
+  `player:getReward(id_em_ms, true)` + `addItemBatchToPaginedContainer` do `/addreward`,
+  que é o caminho provado acima.
+- Commit: `ed1a12c` (repo do servidor, `~/tibia-server/canary`), com `git add` explícito de
+  `data/scripts/eventcallbacks/monster/rotten_blood_hearts.lua` e deste doc.
+- Push: o `origin` é `opentibiabr/canary` (sem permissão de escrita para a conta usada).
+  Publicado no fork `Shodocan/canary`, branch **`custom/rotten-blood-hearts`**.
