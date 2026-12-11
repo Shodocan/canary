@@ -190,8 +190,11 @@ Efeito colateral de subir o stack/limite: influenced com stack alto ganham HP
 - não afeta: loot/slivers por fiendish, XP, loot rate, loja.
 - aplicado em 11/12/2026 06:41 UTC por `sed` ancorado nos dois valores únicos;
   backup em `/canary/backup-forge-rate-20261211-064156/config.lua`
-  (md5 antes `6698f0c6245e03ff011bd0bc85eb82a1`, depois
-  `d221db345af89458f1b16b146a28d422`).
+  (md5 antes `6698f0c6245e03ff011bd0bc85eb82a1`, imediatamente depois da edição
+  `d221db345af89458f1b16b146a28d422`). **Outros agentes editaram o mesmo
+  `config.lua` depois** (md5 `21940b5123d0b418d503f64a36abfc8a` às 06:57 UTC);
+  as duas linhas do forge continuam em 28000/2800 e o rollback abaixo usa o
+  backup, não o md5.
 - **exige restart** do `otbr-server-1` (`config.lua` só é lido no boot); não
   precisa de `/reload scripts`.
 
