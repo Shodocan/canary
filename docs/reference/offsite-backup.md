@@ -279,7 +279,8 @@ uma fotografia, não um espelho. O próximo snapshot (timer da VM, 6 h; ou
 Os md5 de config.lua, mapa e monster.xml batem com o **vivo**, provando que a
 fotografia corresponde ao original.
 
-Log completo (cópia versionada no repo):
+Log completo (cópia versionada no repo; o `.gitignore` ignora `*.log`, então
+esta cópia é adicionada com `git add -f`):
 [`offsite-backup/drill-20261211T123356Z.log`](offsite-backup/drill-20261211T123356Z.log).
 O job é **somente leitura** o tempo todo: nenhum comando do
 off-site escreve na VM (o `scp` lê; o `sha256sum` remoto lê).
