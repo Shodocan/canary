@@ -381,6 +381,7 @@ class PlayerFunctions {
 
 	static int luaPlayerKV(lua_State* L);
 	static int luaPlayerGetStoreInbox(lua_State* L);
+	static int luaPlayerAddItemStoreInbox(lua_State* L);
 
 	static int luaPlayerHasAchievement(lua_State* L);
 	static int luaPlayerAddAchievement(lua_State* L);
