@@ -312,9 +312,9 @@ vivo equivalente já está versionado (ex.: `hunt_check.lua` ≡ `hunt_check.lua
   `statusTimeout`, `dataPackDirectory`, `mapDownloadUrl` — vindos das variáveis de ambiente `CANARY_*`
   do container (ex.: `CANARY_SERVER_IP=192.168.12.199`). Ou seja: essas chaves do arquivo são
   *stamped* a cada boot; as custom de verdade (forge, bestiary, stages, autoLoot) ficam.
-- Referência adicional fora do Git: `zerobot-linux/docs/reference/config.applied.lua` (cópia verbatim,
-  sha256 `cf87b30147201f9f…`) e `zerobot-linux/docs/reference/stages.applied.lua` (já idêntico ao
-  container, sha256 `d35edc444f8e21f1…`).
+- Referência adicional no repo `zerobot-linux` (versionada): `docs/reference/config.applied.lua` (cópia verbatim do
+  que roda no container) e `docs/reference/stages.applied.lua` (já idêntico ao container). Ambos com sha256
+  registrado no commit; este relatório também tem cópia em `canary:docs/reference/server-drift.md` (commit `cf3cde6d0`).
 - Nenhum arquivo do container foi alterado nesta auditoria: só leitura de `/canary` + escrita no repo.
 - Deploy continua sendo manual (docker cp por arquivo, evidência: mtime dos arquivos escritos no
   container = mtime do arquivo do repo). Não existe script de deploy no repo.
@@ -331,6 +331,17 @@ for p in data/libs/systems/exaltation_forge.lua data/libs/functions/gematelier.l
   echo "$p $(sha256sum "$p" | cut -c1-16) $(docker exec otbr-server-1 sha256sum /canary/$p | cut -c1-16)"; done
 ```
 
-Resultado esperado (rodado em 11/12/2026): `exaltation_forge 5042aae4e70d66d7`, `config.lua cf87b30147201f9f`,
-`stages.lua d35edc444f8e21f1` — iguais dos dois lados.
+Resultado esperado: os dois lados saem com o **mesmo sha256**. Hashes registrados (11/12/2026, repo == container):
+
+| Arquivo | sha256 |
+|---|---|
+| `config.lua` (== `zerobot-linux/docs/reference/config.applied.lua`) | `cf87b30147201f9f433320779790f85f5b53ca0aff7c5850156d6154e87982c7` |
+| `data/stages.lua` (== `zerobot-linux/docs/reference/stages.applied.lua`) | `d35edc444f8e21f1cae6a0861c106dedc63e0cf4df83505b56c7d8df499c88cc` |
+| `data/libs/systems/exaltation_forge.lua` | `5042aae4e70d66d7fa3f5e9e252196e80150c51b8bf60cacdb39ea5fc4aa9fba` |
+| `data/libs/functions/gematelier.lua` | `e05ea82613196733b69ab203d594d8678a5b37d3e290281e321ffeef2429c606` |
+| `data/libs/functions/monstertype.lua` | `4de520df9859f877517694f8d1597646c73fbd0829fb7d5a22081d35c9db7183` |
+
+Obs.: no momento do fecho desta auditoria outro agente estava editando
+`data-otservbr-global/world/otservbr-monster.xml` **no repo** (+35 linhas de spawn were/bulltaur, WIP
+dele, não commitado por mim).
 
